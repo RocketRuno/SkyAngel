@@ -1,0 +1,43 @@
+name: SkyAngel veröffentlichen
+# Baut die Seite neu: bei jeder Änderung und alle 6 Stunden mit frischen Winddaten (NOAA GFS)
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "20 5,11,17,23 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Winddaten holen
+        continue-on-error: true
+        run: |
+          pip install -q pygrib numpy
+          python scripts/wind.py wind.new.json && mv wind.new.json wind.json
+      - name: Seite zusammenstellen
+        run: |
+          mkdir -p _site/icons
+          cp index.html sw.js manifest.webmanifest basemap.json nature.json airspace.json wind.json _site/
+          cp icons/*.png _site/icons/
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

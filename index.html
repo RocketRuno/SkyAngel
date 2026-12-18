@@ -261,7 +261,7 @@ tfoot td{font-weight:700}
 <button class="btn pri" type="submit">Einfügen</button>
 </form>
 <datalist id="aplist"></datalist>
-<div class="altplan"><button type="button" class="btn" id="altplan">Höhen um gesperrte Lufträume planen</button><span class="note" id="altmsg">Nimmt die Flughöhe unten als Wunschhöhe und plant jede Teilstrecke mit mindestens 500 ft Abstand unter oder über Luftraum C, D, Kontrollzonen, ED-R und Sperrgebieten.</span></div>
+<div class="altplan"><button type="button" class="btn" id="altplan">Flughöhe korrigieren</button><span class="note" id="altmsg">Nimmt die Flughöhe unten als Wunschhöhe und plant jede Teilstrecke mit mindestens 500 ft Abstand unter oder über Luftraum C, D, Kontrollzonen, ED-R und Sperrgebieten.</span></div>
 <div class="form">
 <label>Flugdatum<input id="f-date" type="date"></label>
 <label>Abflug (Ortszeit)<input id="f-etd" type="time"></label>
@@ -278,6 +278,7 @@ tfoot td{font-weight:700}
 <div class="tbox scroll"><table class="mono" id="nl"><thead><tr><th>Teilstrecke</th><th>Höhe ft</th><th>Wind °/kt</th><th>rwK</th><th>LW</th><th>OM</th><th>mwSK</th><th>Dist NM</th><th>GS kt</th><th>Zeit</th><th>ETO</th><th>Kraftst. l</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 <div class="tot mono" id="tot"></div>
 <h3 style="margin-top:16px">Lufträume entlang der Strecke</h3>
+<div class="altplan"><button type="button" class="btn pri" id="altplan2">Flughöhe korrigieren</button><span class="note" id="altmsg2">Plant die Höhe je Teilstrecke mit mindestens 500 ft Abstand unter oder über gesperrten Lufträumen.</span></div>
 <div class="tbox scroll"><table class="stack" id="asl"><thead><tr><th>Luftraum</th><th>Art</th><th>Untergrenze – Obergrenze</th><th>Auf der Strecke</th><th>Flughöhe</th></tr></thead><tbody></tbody></table></div>
 <details class="hint"><summary>Hinweise zur Berechnung</summary><p class="note">Geprüft wird die geplante Höhe je Teilstrecke gegen Unter- und Obergrenze. Höhen über Grund (GND, AGL) sind ohne Geländehöhe gerechnet. In den ersten und letzten 2 NM gilt Platzhöhe plus 1000 ft (Steig- und Sinkflug). Aktivierungszeiten von ED-R, ED-D und TRA stehen im Namen und müssen über AUP und NOTAM bestätigt werden.</p>
 <p class="note">Kurse großkreisgerechnet (Anfangskurs je Teilstrecke). Die automatische Missweisung kommt je Teilstrecke aus dem Weltmagnetfeldmodell WMM 2025. Halbkreisflugregel oberhalb 3000 ft GND: mwK 0–179° ungerade Tausender + 500 ft, 180–359° gerade Tausender + 500 ft.</p>
@@ -1022,8 +1023,8 @@ function planAlt(){const w=S.wps;if(w.length<2)return {err:'Bitte zuerst Abflug 
   for(const c of here){nl.push({...base,alt:String(alt0)});const ll=[c.p.lon,c.p.lat],wp=custWp(ll);{let id=wp.id.replace(/\d+$/,''),n=id,k=2;while(nw.some(x=>x.id===n)||w.some(x=>x.id===n))n=id+k++;wp.id=n}wp.auto=1;wp.name=(c.r<alt0?'Sinken auf ':'Steigen auf ')+c.r.toLocaleString('de-DE')+' ft';nw.push(wp);alt0=c.r;cnt++}
   const endS=legs[i].s0+legs[i].d-0.01,sEnd=seg.find(s=>s.b.s<=endS&&s.e.s>=endS-0.3)||seg.at(-1);nl.push({...base,alt:String(here.length?alt0:sEnd.r)})}
  S.wps=nw;S.legs=nl;return {cnt,seg:seg.map(s=>s.r),bad:[...new Set(bad)],D}}
-$('altplan').onclick=()=>{const r=planAlt();const m=$('altmsg');if(r.err){m.textContent=r.err;return}view=null;buildRoute();changed(true);
- const u=[...new Set(r.seg)];m.innerHTML=(r.cnt?`${r.cnt} Höhenwechsel eingeplant. Höhen auf der Strecke: ${u.map(x=>x.toLocaleString('de-DE')+' ft').join(', ')}. Die Wechselpunkte stehen als Wendepunkte in der Route, die Höhe je Teilstrecke im Navlog.`:`Mit ${r.D.toLocaleString('de-DE')} ft bleibst du überall mindestens 500 ft von gesperrten Lufträumen weg. Nichts geändert.`)+(r.bad.length?` <b style="color:var(--bad)">Nicht lösbar (weder drunter über ${ALT_MIN} ft noch drüber unter ${ALT_MAX} ft): ${esc(r.bad.join(', '))}. Hier musst du seitlich ausweichen oder eine Freigabe einholen.</b>`:'')+' Annahme: Mindesthöhe 1.500 ft MSL, 1 NM seitlicher Puffer, Steigen und Sinken vor dem Wechselpunkt abschließen.'};
+$('altplan').onclick=$('altplan2').onclick=()=>{const r=planAlt();const m=$('altmsg');if(r.err){m.textContent=r.err;$('altmsg2').textContent=r.err;return}view=null;buildRoute();changed(true);
+ const u=[...new Set(r.seg)];m.innerHTML=(r.cnt?`${r.cnt} Höhenwechsel eingeplant. Höhen auf der Strecke: ${u.map(x=>x.toLocaleString('de-DE')+' ft').join(', ')}. Die Wechselpunkte stehen als Wendepunkte in der Route, die Höhe je Teilstrecke im Navlog.`:`Mit ${r.D.toLocaleString('de-DE')} ft bleibst du überall mindestens 500 ft von gesperrten Lufträumen weg. Nichts geändert.`)+(r.bad.length?` <b style="color:var(--bad)">Nicht lösbar (weder drunter über ${ALT_MIN} ft noch drüber unter ${ALT_MAX} ft): ${esc(r.bad.join(', '))}. Hier musst du seitlich ausweichen oder eine Freigabe einholen.</b>`:'')+' Annahme: Mindesthöhe 1.500 ft MSL, 1 NM seitlicher Puffer, Steigen und Sinken vor dem Wechselpunkt abschließen.';$('altmsg2').innerHTML=m.innerHTML};
 
 function setEdit(on){EDIT=on;$('zedit').setAttribute('aria-pressed',on);svg.classList.toggle('edit',on);$('mapinfo').textContent=on?'Route bearbeiten: Tippe auf die Karte, um einen Wendepunkt anzuhängen, oder auf einen Flugplatz. Punkte lassen sich ziehen, das + auf einer Strecke fügt einen Punkt ein.':'Ziehen verschiebt die Karte. Tippe auf Flugplätze, Lufträume oder Wendepunkte für Details.';drawMap(true)}
 $('zedit').onclick=()=>setEdit(!EDIT);

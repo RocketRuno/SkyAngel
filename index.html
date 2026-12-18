@@ -256,6 +256,7 @@ tfoot td{font-weight:700}
 <label>3. Zwischenlandung<input id="altq" list="aplist" autocomplete="off" placeholder="z. B. EDCA"></label>
 </div>
 <p class="msg" id="endmsg" aria-live="polite"></p>
+<div class="altplan"><button type="button" class="btn" id="retplan">Rückflug planen</button><span class="note" id="retmsg">Dreht die ganze Route um: Ziel wird Abflug, Wendepunkte und Höhen in umgekehrter Reihenfolge.</span></div>
 <ul class="wps" id="wps"></ul>
 <form class="addrow" id="addf">
 <label>Wendepunkt zwischen Abflug und Ziel einfügen<input id="addq" list="aplist" autocomplete="off" placeholder="Ort, Flugplatz oder Koordinaten"></label>
@@ -1074,6 +1075,12 @@ function planAlt(){const w=S.wps;if(w.length<2)return {err:'Bitte zuerst Abflug 
   for(const c of here){nl.push({...base,alt:String(alt0)});const ll=[c.p.lon,c.p.lat],wp=custWp(ll);{let id=wp.id.replace(/\d+$/,''),n=id,k=2;while(nw.some(x=>x.id===n)||w.some(x=>x.id===n))n=id+k++;wp.id=n}wp.auto=1;wp.name=(c.r<alt0?'Sinken auf ':'Steigen auf ')+c.r.toLocaleString('de-DE')+' ft';nw.push(wp);alt0=c.r;cnt++}
   const endS=legs[i].s0+legs[i].d-0.01,sEnd=seg.find(s=>s.b.s<=endS&&s.e.s>=endS-0.3)||seg.at(-1);nl.push({...base,alt:String(here.length?alt0:sEnd.r)})}
  S.wps=nw;S.legs=nl;return {cnt,seg:seg.map(s=>s.r),bad:[...new Set(bad)],D}}
+$('retplan').onclick=()=>{const w=S.wps,m=$('retmsg');if(w.length<2){m.textContent='Bitte zuerst Abflug und Ziel eingeben.';return}
+ const n=w.length,L=S.legs||[],hadAuto=w.some(x=>x.auto),nl=[];for(let j=0;j<n-1;j++){const o=L[n-2-j];nl[j]=o&&o.alt!=null&&o.alt!==''?{alt:o.alt}:{}}
+ S.wps=w.slice().reverse();S.legs=nl;S.f.wd='';S.f.ws='';$('f-wd').value='';$('f-ws').value='';
+ let extra='';if(hadAuto){const r=planAlt();if(!r.err){extra=' Die Höhenwechsel wurden für die Gegenrichtung neu geplant.';if(r.bad&&r.bad.length)extra+=` Nicht lösbar: ${r.bad.join(', ')}.`}}
+ view=null;buildRoute();changed(true);$('endmsg').textContent='';
+ m.innerHTML=`Rückflug ${esc(S.wps[0].id)} → ${esc(S.wps.at(-1).id)} geplant.${esc(extra)} Wind wurde geleert: Abflugzeit prüfen und danach „Wetter und NOTAMs abrufen“ drücken. Mit ↶ auf der Karte geht es zurück.`};
 $('altplan').onclick=$('altplan2').onclick=()=>{const r=planAlt();const m=$('altmsg');if(r.err){m.textContent=r.err;$('altmsg2').textContent=r.err;return}view=null;buildRoute();changed(true);
  const u=[...new Set(r.seg)];m.innerHTML=(r.cnt?`${r.cnt} Höhenwechsel eingeplant. Höhen auf der Strecke: ${u.map(x=>x.toLocaleString('de-DE')+' ft').join(', ')}. Die Wechselpunkte stehen als Wendepunkte in der Route, die Höhe je Teilstrecke im Navlog.`:`Mit ${r.D.toLocaleString('de-DE')} ft bleibst du überall mindestens 500 ft von gesperrten Lufträumen weg. Nichts geändert.`)+(r.bad.length?` <b style="color:var(--bad)">Nicht lösbar (weder drunter über ${ALT_MIN} ft noch drüber unter ${ALT_MAX} ft): ${esc(r.bad.join(', '))}. Hier musst du seitlich ausweichen oder eine Freigabe einholen.</b>`:'')+' Annahme: Mindesthöhe 1.500 ft MSL, 1 NM seitlicher Puffer, Steigen und Sinken vor dem Wechselpunkt abschließen.';$('altmsg2').innerHTML=m.innerHTML};
 

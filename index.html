@@ -318,6 +318,7 @@ tfoot td{font-weight:700}
 <p class="lead">NOTAMs aus dem offiziellen Briefing hier einfügen, im ICAO-Format mit Q), A), B), C), E). Die App trennt sie, ordnet sie Abflug, Strecke, Ziel und Ausweichplatz zu, prüft, ob sie zur Flugzeit gelten, und markiert Wichtiges. Hake ab, was du gelesen hast.</p>
 <div class="links" id="ntlinks"></div>
 <label style="margin-bottom:12px">NOTAMs einfügen<textarea id="ntraw" spellcheck="false" placeholder="C5416/26 NOTAMN&#10;Q) EDWW/QMRLC/IV/NBO/A/000/999/5235N01355E005&#10;A) EDAY B) 2612161035 C) 2703161200 EST&#10;E) GRASS RWY 05/23 CLOSED."></textarea></label>
+<div class="altplan"><button type="button" class="btn pri" id="ntcheck">NOTAMs auf Strecke prüfen</button><span class="note" id="ntchk">Prüft alle NOTAMs noch einmal gegen Strecke, Flugzeit und Flughöhe.</span></div>
 <div class="chips" role="group" aria-label="NOTAM-Filter" id="nf"></div>
 <div class="chips" role="group" aria-label="NOTAM-Sortierung" id="ns"></div>
 <div class="ntm" id="ntm"></div>
@@ -768,12 +769,12 @@ function renderDay(C){const w=S.wps;const el=$('dbar');if(w.length<2){el.style.c
  $('dayg').innerHTML=[[lt(sr),`Sonnenaufgang ${a.id}`],[lt(dep),'Abflug (geplant)'],[lt(arr),'Landung (geplant)'],[lt(ss),`Sonnenuntergang ${d.id}`],[(res>=0?'':'−')+hm(Math.abs(res))+' h','Puffer bis Sonnenuntergang']].map(x=>`<li><b>${x[0]}</b><small>${esc(x[1])}</small></li>`).join('');
  $('daytxt').textContent=`Hell = Tag, Verlauf = bürgerliche Dämmerung (morgens ${a.id}, abends ${d.id}), magenta = dein Flug. Zeiten in Ortszeit dieses Geräts.`}
 function renderNotams(NT){
- const F=[['all','Alle'],['high','Nur wichtige'],['act','Gilt zur Flugzeit'],['dep','Abflug'],['enr','Strecke'],['dest','Ziel'],['alt','Ausweich'],['open','Ungelesen']];
+ const F=[['all','Alle'],['high','Nur wichtige'],['route','Auf meiner Strecke'],['act','Gilt zur Flugzeit'],['dep','Abflug'],['enr','Strecke'],['dest','Ziel'],['alt','Ausweich'],['open','Ungelesen']];
  $('nf').innerHTML=F.map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${S.nf===f[0]}">${f[1]}</button>`).join('');
  const ids=[...S.wps.map(w=>w.id),S.alt].filter(x=>/^[A-Z]{4}$/.test(x||''));
  $('ntlinks').innerHTML=`<a href="https://notams.aim.faa.gov/notamSearch/">FAA NOTAM Search${ids.length?' ('+esc(ids.join(' '))+')':''}</a><a href="https://ais.dfs.de/pilotservice/">DFS AIS Pilotservice</a><span class="note">Für die Strecke zusätzlich das FIR (EDWW, EDGG, EDMM) abfragen.</span>`;
  const order={high:0,mid:1,low:2},gn={dep:'Abflug',enr:'Strecke',dest:'Ziel',alt:'Ausweich'};
- const vis=NT.filter(n=>({all:1,high:n.sev==='high',act:n.act,open:!S.read[n.id]}[S.nf]??n.grp===S.nf)).sort(S.ns==='s'?(a,b)=>((a.s??1e9)-(b.s??1e9))||(a.score-b.score):(a,b)=>(a.score-b.score)||((a.x??99)-(b.x??99))||((a.s??1e9)-(b.s??1e9)));
+ const vis=NT.filter(n=>({all:1,high:n.sev==='high',act:n.act,open:!S.read[n.id],route:n.act&&!n.above&&(n.grp!=='enr'||(n.x!=null&&!n.far))}[S.nf]??n.grp===S.nf)).sort(S.ns==='s'?(a,b)=>((a.s??1e9)-(b.s??1e9))||(a.score-b.score):(a,b)=>(a.score-b.score)||((a.x??99)-(b.x??99))||((a.s??1e9)-(b.s??1e9)));
  $('ns').innerHTML=[['rel','Nach Relevanz'],['s','Entlang der Strecke']].map(f=>`<button type="button" data-s="${f[0]}" aria-pressed="${(S.ns||'rel')===f[0]}">${f[1]}</button>`).join('');
  const where=n=>n.grp==='dep'&&(n.x??0)<3?'am Abflugplatz':n.grp==='dest'&&(n.x??0)<3?'am Zielflugplatz':n.x==null?'Gebietsmeldung':n.x<0.5?`auf der Strecke bei ${f0(n.s)} NM`:`${f1(n.x)} NM ${n.side>0?'links':'rechts'} der Strecke bei ${f0(n.s)} NM`;
  const relT=n=>n.score<=1?['sehr relevant','var(--bad)']:n.score<=3?['relevant','var(--warn)']:['wenig relevant','var(--mut)'];
@@ -962,6 +963,13 @@ function windAt(W,lat,lon,t,alt){const h=(t-W.t0)/36e5;if(!(h>=W.hrs[0]&&h<=W.hr
  const bil=a=>(a[y*nlo+x]*(1-tx)+a[y*nlo+x+1]*tx)*(1-ty)+(a[(y+1)*nlo+x]*(1-tx)+a[(y+1)*nlo+x+1]*tx)*ty;
  let u=0,v=0;for(const [k,wt] of [[ti,1-tt],[ti+1,tt]])for(const [m,wl] of [[li,1-lt],[li+1,lt]]){const c=W.d[k][m];u+=wt*wl*bil(c[0]);v+=wt*wl*bil(c[1])}
  const kt=Math.round(Math.hypot(u,v));let dir=Math.round((Math.atan2(-u,-v)*180/Math.PI+360)%360);if(dir===0)dir=360;return {dir:kt?dir:0,kt}}
+$('ntcheck').onclick=()=>{const C=calc(),NT=allNotams(C),m=$('ntchk');
+ if(!S.wps.length||S.wps.length<2){m.textContent='Bitte zuerst Abflug und Ziel eingeben.';return}
+ if(!NT.length){m.textContent='Keine NOTAMs vorhanden. Erst NOTAMs einfügen oder „Wetter und NOTAMs abrufen“ drücken.';return}
+ const ot=NT.filter(n=>!n.act),ab=NT.filter(n=>n.act&&n.above),on=NT.filter(n=>n.act&&!n.above&&(n.grp!=='enr'||(n.x!=null&&!n.far))),nopos=NT.filter(n=>n.act&&!n.above&&n.grp==='enr'&&n.x==null),far=NT.filter(n=>n.act&&!n.above&&n.far);
+ const hi=on.filter(n=>n.sev==='high'),pl=on.filter(n=>n.grp==='dep'||n.grp==='dest'||n.grp==='alt'),rt=on.filter(n=>n.grp==='enr');
+ m.innerHTML=`<b>${NT.length} NOTAMs geprüft:</b> ${on.length} betreffen deine Strecke (${pl.length} an Plätzen, ${rt.length} entlang der Strecke bis 10 NM Abstand), davon ${hi.length} wichtig. Nicht betroffen: ${far.length} zu weit weg, ${ab.length} über deiner Flughöhe, ${ot.length} gelten nicht zur Flugzeit.`+(nopos.length?` <b style="color:var(--warn)">${nopos.length} ohne Ortsangabe (Gebietsmeldung): bitte selbst lesen.</b>`:'');
+ S.nf='route';S.ns='s';save();renderNotams(NT)};
 $('wxreset').onclick=()=>{S.wxRaw='';$('wxraw').value='';S.f.wd='';S.f.ws='';$('f-wd').value='';$('f-ws').value='';(S.legs||[]).forEach(l=>{if(l){delete l.wd;delete l.ws}});$('wxstat').textContent='Wetter zurückgesetzt: Wind im Navlog und METAR/TAF geleert. NOTAMs bleiben erhalten.';buildRoute();changed(true)};
 $('wxauto').onclick=async()=>{const st=$('wxstat'),b=$('wxauto');
  const ids=[...new Set([...S.wps.map(x=>x.id),S.alt].filter(x=>/^[A-Z]{4}$/.test(x||'')))];

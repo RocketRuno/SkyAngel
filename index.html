@@ -1059,9 +1059,15 @@ $('wxauto').onclick=async()=>{const st=$('wxstat'),b=$('wxauto');
   const dt=d.toISOString().slice(0,10);
   const nprompt=`Du bist ein NOTAM-Assistent für einen VFR-Flug in Deutschland am ${dt} um ${d.toISOString().slice(11,16)} UTC. Route: ${w.map(p=>p.id+' ('+p.lat.toFixed(2)+' N, '+p.lon.toFixed(2)+' E)').join(' – ')}${S.alt?', Ausweichplatz '+S.alt:''}. Suche im Web die zu diesem Zeitpunkt gültigen NOTAMs für die Flugplätze ${ids.join(', ')} sowie streckenrelevante NOTAMs der zuständigen FIR (EDWW, EDGG oder EDMM) im Umkreis von etwa 10 NM um die Route (z. B. Luftraumbeschränkungen, Hindernisse, Fallschirmsprung, Militär, Drohnen). Gib jede NOTAM als vollständigen Originaltext im ICAO-Format zurück, beginnend mit Nummer und Serie (z. B. "C5416/26 NOTAMN") und mit den Zeilen Q), A), B), C) und E). Erfinde nichts und kürze nichts. Antworte ausschließlich mit JSON: {"notams":["vollständiger NOTAM-Text", ...],"hinweis":"kurzer Hinweis auf Deutsch, z. B. welche Quelle und was fehlen könnte"}.`;
   const C0=calc(),hp=al=>[[1600,950],[2500,925],[3300,900],[4800,850],[6400,800],[8000,750],[9900,700]].reduce((b,x)=>Math.abs(x[0]-al)<Math.abs(b[0]-al)?x:b)[1];
-  let ws0=false;try{ws0=!!(sm&&sm.limits&&(await sm.limits()).webSearch)}catch(e){}
+  const TO=(p,ms,code)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code}),ms))]);let wmsg=null;
+  const pv=C0.legs.length?loadWX():Promise.reject({code:'nolegs'});pv.catch(()=>{});
+  const applyW=W=>{let n=0;for(let pass=0;pass<2;pass++){const C1=calc();n=0;for(const l of C1.legs){const t=l.eto-l.min*3e4,r=windAt(W,(l.a.lat+l.b.lat)/2,(l.a.lon+l.b.lon)/2,t,l.alt);if(!r)continue;
+     S.legs[l.i]=S.legs[l.i]||{};S.legs[l.i].wd=String(r.dir);S.legs[l.i].ws=String(r.kt);if(l.i===0){S.f.wd=String(r.dir);S.f.ws=String(r.kt);$('f-wd').value=S.f.wd;$('f-ws').value=S.f.ws}n++}}
+    buildRoute();changed(true);const rl=new Date(W.t0);return n?`Höhenwind für ${n} von ${C0.legs.length} Teilstrecken eingetragen (${W.src}, Lauf ${p2(rl.getUTCDate())}.${p2(rl.getUTCMonth()+1)}. ${p2(rl.getUTCHours())} UTC).`:'Höhenwind: Abflugzeit liegt außerhalb der Vorhersage (max. 60 h ab Modelllauf).'};
+  pv.then(W=>{wmsg=applyW(W);st.textContent=wmsg+' METAR, TAF und NOTAMs werden noch gesucht, das kann eine Minute dauern …'}).catch(()=>{});
+  let ws0=false;try{ws0=!!(sm&&sm.limits&&(await TO(sm.limits(),6000,'timeout')).webSearch)}catch(e){}
   const noWs=Promise.reject({code:'nows'});noWs.catch(()=>{});
-  const [rw,rn,rv]=await Promise.allSettled([ws0?sm(prompt,{webSearch:true,modelTier:'default'}):noWs,ws0?sm(nprompt,{webSearch:true,modelTier:'default'}):noWs,C0.legs.length?loadWX():Promise.reject({code:'nolegs'})]);
+  const [rw,rn,rv]=await Promise.allSettled([ws0?TO(sm(prompt,{webSearch:true,modelTier:'default'}),180000,'timeout'):noWs,ws0?TO(sm(nprompt,{webSearch:true,modelTier:'default'}),180000,'timeout'):noWs,pv]);
   const parts=[];let srcs=[];
   if(rw.status==='fulfilled'){const r=rw.value;srcs=srcs.concat(r.sources||[]);try{
      const m=(r.text||'').match(/\{[\s\S]*\}/);if(!m)throw 0;const j=JSON.parse(m[0]);
@@ -1069,17 +1075,14 @@ $('wxauto').onclick=async()=>{const st=$('wxstat'),b=$('wxauto');
      const raw=[...clean(j.metar,'METAR'),...clean(j.taf,'TAF')];
      if(raw.length){S.wxRaw=raw.join('\n\n');$('wxraw').value=S.wxRaw}
    parts.push(`METAR/TAF: ${raw.length} Meldungen.${j.hinweis?' '+String(j.hinweis).slice(0,160).replace(/([^.!?])$/,'$1.'):''}`)}catch(e){parts.push('Wetter: Antwort nicht lesbar.')}}
-  else parts.push(rw.reason&&rw.reason.code==='nows'?'METAR/TAF: Websuche hier nicht verfügbar, bitte Link „METAR und TAF“ nutzen.':rw.reason&&rw.reason.code==='not_granted'?'METAR/TAF: Abruf nicht erlaubt.':rw.reason&&rw.reason.code==='rate_limited'?'METAR/TAF: zu viele Anfragen, bitte später.':'METAR/TAF: Abruf fehlgeschlagen.');
-  if(rv.status==='fulfilled'){const W=rv.value;let n=0;
-    for(let pass=0;pass<2;pass++){const C1=calc();n=0;for(const l of C1.legs){const t=l.eto-l.min*3e4,r=windAt(W,(l.a.lat+l.b.lat)/2,(l.a.lon+l.b.lon)/2,t,l.alt);if(!r)continue;
-     S.legs[l.i]=S.legs[l.i]||{};S.legs[l.i].wd=String(r.dir);S.legs[l.i].ws=String(r.kt);if(l.i===0){S.f.wd=String(r.dir);S.f.ws=String(r.kt);$('f-wd').value=S.f.wd;$('f-ws').value=S.f.ws}n++}}
-    buildRoute();const rl=new Date(W.t0);parts.push(n?`Höhenwind für ${n} von ${C0.legs.length} Teilstrecken eingetragen (${W.src}, Lauf ${p2(rl.getUTCDate())}.${p2(rl.getUTCMonth()+1)}. ${p2(rl.getUTCHours())} UTC).`:'Höhenwind: Abflugzeit liegt außerhalb der Vorhersage (max. 60 h ab Modelllauf).')}
+  else parts.push(rw.reason&&rw.reason.code==='nows'?'METAR/TAF: KI-Websuche hier nicht verfügbar.':rw.reason&&rw.reason.code==='timeout'?'METAR/TAF: Suche hat zu lange gedauert, bitte nochmal drücken.':rw.reason&&rw.reason.code==='not_granted'?'METAR/TAF: Abruf nicht erlaubt.':rw.reason&&rw.reason.code==='rate_limited'?'METAR/TAF: zu viele Anfragen, bitte später.':'METAR/TAF: Abruf fehlgeschlagen.');
+  if(rv.status==='fulfilled')parts.push(wmsg??applyW(rv.value));
   else parts.push(rv.reason&&rv.reason.code==='nolegs'?'Wind: erst Abflug und Ziel eingeben.':'Höhenwind: Datei nicht geladen.');
   if(rn.status==='fulfilled'){const r=rn.value;srcs=srcs.concat(r.sources||[]);try{const m=(r.text||'').match(/\{[\s\S]*\}/);const j=JSON.parse(m[0]);
     const nt=(Array.isArray(j.notams)?j.notams:[]).filter(x=>typeof x==='string'&&/[A-Z]\d{1,4}\/\d{2}/.test(x)).map(x=>x.trim().replace(/^([A-Z])(\d{1,4})\/(\d{2})\s*(NOTAM[NRC])?/,(q,a,b,c,t)=>a+b.padStart(4,'0')+'/'+c+' '+(t||'NOTAMN')+'\n'));
     if(nt.length){S.ntRaw=nt.join('\n\n');$('ntraw').value=S.ntRaw}
     parts.push(`NOTAMs: ${nt.length} übernommen.${j.hinweis?' '+String(j.hinweis).slice(0,160).replace(/([^.!?])$/,'$1.'):''}`)}catch(e){parts.push('NOTAMs: Antwort nicht lesbar.')}}
-  else parts.push(rn.reason&&rn.reason.code==='nows'?'NOTAMs: Websuche hier nicht verfügbar.':rn.reason&&rn.reason.code==='not_granted'?'NOTAMs: Abruf nicht erlaubt.':'NOTAMs: Abruf fehlgeschlagen.');
+  else parts.push(rn.reason&&rn.reason.code==='nows'?'NOTAMs: KI-Websuche hier nicht verfügbar.':rn.reason&&rn.reason.code==='timeout'?'NOTAMs: Suche hat zu lange gedauert, bitte nochmal drücken.':rn.reason&&rn.reason.code==='not_granted'?'NOTAMs: Abruf nicht erlaubt.':'NOTAMs: Abruf fehlgeschlagen.');
   st.textContent=`Stand ${new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}. ${parts.join(' ')} METAR/TAF und NOTAMs kommen per KI-Websuche und sind nicht amtlich: vor dem Flug mit DFS und DWD abgleichen.`;
   changed(true)}
  catch(e){st.textContent=e&&e.code==='not_granted'?'Abruf wurde nicht erlaubt.':e&&e.code==='rate_limited'?'Gerade zu viele Anfragen. Bitte in ein paar Minuten nochmal.':'Abruf fehlgeschlagen. Bitte nochmal versuchen oder die Links nutzen.';console.error(e)}

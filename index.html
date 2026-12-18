@@ -715,7 +715,9 @@ function bindForm(){
  ['p-to','p','to'],['p-ld','p','ld'],['p-kalt','p','kalt'],['p-ktmp','p','ktmp'],['p-kgr','p','kgr'],['p-kwet','p','kwet'],['p-ksf','p','ksf'],['p-surf','p','surf'],['fu-taxi','fu','taxi'],['fu-pct','fu','pct'],['fu-res','fu','res'],['fu-extra','fu','extra']];
  for(const [id,g,k] of B){const e=$(id);e.value=S[g][k]??'';e.oninput=()=>{S[g][k]=e.value;changed()}}
  $('wxraw').value=S.wxRaw;$('ntraw').value=S.ntRaw}
-function buildRoute(){
+const NATO=['ALPHA','BRAVO','CHARLIE','DELTA','ECHO','FOXTROT','GOLF','HOTEL','INDIA','JULIETT','KILO','LIMA','MIKE','NOVEMBER','OSCAR','PAPA','QUEBEC','ROMEO','SIERRA','TANGO','UNIFORM','VICTOR','WHISKEY','XRAY','YANKEE','ZULU'];
+function natoIds(){const w=S&&S.wps;if(!w)return;let k=0;for(let i=1;i<w.length-1;i++){const p=w[i];if(p.elev!==undefined||p.stop)continue;p.id=NATO[k%26]+(k>=26?Math.floor(k/26)+1:'');k++}}
+function buildRoute(){natoIds();
  $('wps').innerHTML=S.wps.map((w,i)=>`<li><b>${esc(w.id)}</b><span class="note">${w.stop?'<b style="color:var(--mag)">Zwischenlandung</b> · ':''}${esc(w.name)}</span><button type="button" class="btn sm" data-a="up" data-i="${i}" aria-label="${esc(w.id)} nach vorn" ${i?'':'disabled'}>↑</button><button type="button" class="btn sm" data-a="dn" data-i="${i}" aria-label="${esc(w.id)} nach hinten" ${i<S.wps.length-1?'':'disabled'}>↓</button><button type="button" class="btn sm" data-a="rm" data-i="${i}" aria-label="${esc(w.id)} entfernen">×</button></li>`).join('')||'<li>Noch keine Wendepunkte. Abflugplatz hinzufügen.</li>';
  $('depq').value=S.wps[0]?S.wps[0].id+' '+S.wps[0].name:'';$('dstq').value=S.wps.length>1?S.wps.at(-1).id+' '+S.wps.at(-1).name:'';
  const tb=$('nl').tBodies[0];tb.innerHTML=S.wps.slice(0,-1).map((w,i)=>{const l=S.legs[i]||{};
@@ -727,7 +729,7 @@ function track(){const k=JSON.stringify([S.wps.map(w=>w.id+','+w.lat+','+w.lon),
 function undo(){if(!HIST.length)return;const p=JSON.parse(HIST.pop());S.wps=p.wps;S.legs=p.legs;S.alt=p.alt;lastK=JSON.stringify([S.wps.map(w=>w.id+','+w.lat+','+w.lon),S.alt]);lastR=JSON.stringify(p);lastT=0;buildRoute();hidePop&&hidePop();changed(true);$('zundo').disabled=!HIST.length}
 let raf=0;function changed(now){if(!S)return;try{track()}catch(e){}save();if(now){update();return}cancelAnimationFrame(raf);raf=requestAnimationFrame(update)}
 function update(){try{update0()}catch(e){console.error(e)}try{drawMap()}catch(e){console.error(e)}}
-function update0(){const C=calc(),M=mbCalc(C),F=fuelCalc(C,M);const w=S.wps;
+function update0(){natoIds();const C=calc(),M=mbCalc(C),F=fuelCalc(C,M);const w=S.wps;
  const dep=w[0],dst=w[w.length-1];
  // Kopf
  $('h1').innerHTML=w.length?`${esc(dep.id)} <span>→</span> ${esc(dst.id)}`:'Neue Flugvorbereitung';

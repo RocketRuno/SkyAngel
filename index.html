@@ -158,17 +158,17 @@ tfoot td{font-weight:700}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 .mapctl button:disabled{opacity:.35;cursor:default}
 
-#home{position:fixed;inset:0;z-index:1001;overflow:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}#home[hidden]{display:none}
-#home .hbar{background:var(--navy);color:#fff;padding:max(12px,env(safe-area-inset-top)) 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid #c8005f}
-#home .hbar h1{font:700 26px/1 "Barlow Condensed",sans-serif;margin:0;color:#fff}#home .hbar h1 span{color:#ff4f9a}#home .hbar .clk{font:500 15px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#c9d6e2;white-space:nowrap}#home .hbar .clk b{color:#fff;font-weight:600}
+#home{--bg:#eef3f9;--card:#fff;--ink:#142a44;--mut:#526a85;--line:#d3dde9;--soft:#eef4fb;--hb:#1d4f91;--ok:#1d7a3a;--warn:#a86400;--bad:#c01c1c;color-scheme:light;position:fixed;inset:0;z-index:1001;overflow:auto;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}#home[hidden]{display:none}
+#home .hbar{background:var(--hb);color:#fff;padding:max(12px,env(safe-area-inset-top)) 20px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #163d70}
+#home .hbar h1{font:700 26px/1 "Barlow Condensed",sans-serif;margin:0;color:#fff}#home .hbar h1 span{color:#a9cdf5}#home .hbar .clk{font:500 15px/1 ui-monospace,"SF Mono",Menlo,monospace;color:#cfe0f4;white-space:nowrap}#home .hbar .clk b{color:#fff;font-weight:600}
 #home .in{width:min(720px,100%);box-sizing:border-box;margin:0 auto;padding:22px 16px max(16px,env(safe-area-inset-bottom));flex:1;display:flex;flex-direction:column}
 #home .lbl{font:600 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 6px 4px}
 #home .box{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:0 0 22px;overflow:hidden}
 #home button.row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;cursor:pointer;border-top:1px solid var(--line)}#home button.row:first-child{border-top:0}
-#home button.row:hover{background:var(--soft)}#home button.row:focus-visible{outline:2px solid var(--mag);outline-offset:-2px}
-#home .row .ico{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:6px;background:var(--navy);color:#fff}#home .row .ico svg{width:22px;height:22px}
+#home button.row:hover{background:var(--soft)}#home button.row:focus-visible{outline:2px solid var(--hb);outline-offset:-2px}
+#home .row .ico{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:6px;background:var(--hb);color:#fff}#home .row .ico svg{width:22px;height:22px}
 #home .row .tx{flex:1;min-width:0}#home .row b{display:block;font:600 18px/1.2 Barlow,sans-serif}#home .row small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
-#home .row .chev{color:var(--mut);font-size:24px;line-height:1}#home .row.off{opacity:.55}
+#home .row .chev{color:var(--hb);font-size:24px;line-height:1}#home .row.off{opacity:.55}
 #home table{width:100%;border-collapse:collapse;font-size:15px}#home th,#home td{text-align:left;vertical-align:top;padding:10px 16px;border-top:1px solid var(--line)}#home tr:first-child>*{border-top:0}
 #home th{font-weight:500;color:var(--mut);width:30%;white-space:nowrap}#home td{font-weight:500}#home td b{font-weight:700}#home td .m{color:var(--mut)}
 #home .sq{display:inline-block;width:10px;height:10px;margin-right:7px;vertical-align:0;background:currentColor}#home .ok{color:var(--ok)}#home .warn{color:var(--warn)}#home .bad{color:var(--bad)}#home td.ok b,#home td.warn b,#home td.bad b{color:inherit}

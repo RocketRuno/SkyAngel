@@ -202,6 +202,7 @@ tfoot td{font-weight:700}
 .profp .vprof.mini{border:0;border-radius:0;margin:0;padding:4px 4px 0}.legend.panel summary.ph{cursor:pointer;display:flex;align-items:center;min-height:38px}.legend.panel .lg{padding-top:8px}
 @media(max-width:900px){.hero{grid-template-areas:"map" "prof" "side" "leg" "info"}}
 .mresize{position:absolute;right:0;bottom:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--card);border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:8px 0 0 0;color:var(--mut);cursor:nwse-resize;touch-action:none;z-index:3}.mresize svg{width:16px;height:16px}.mresize:hover,.mresize.on{color:var(--navy);background:var(--soft)}#flmap .mresize{display:none}@media(max-width:900px){.mresize{cursor:ns-resize}}
+.nt .ntde{font-size:13px;line-height:1.45;color:var(--ink);border-left:3px solid var(--line);padding:1px 0 1px 9px;margin:6px 0 2px}.nt .ntde .ntq{color:var(--mut);font-size:12px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -776,7 +777,7 @@ function update0(){natoIds();const C=calc(),M=mbCalc(C),F=fuelCalc(C,M);const w=
  // Wetter
  renderWx();renderDay(C);try{renderApWx(C)}catch(e){console.error(e)}
  // NOTAM
- const NT=allNotams(C);NTG=NT;renderNotams(NT);
+ const NT=allNotams(C);NTG=NT;renderNotams(NT);ntTranslate(NT);
  // M&B
  renderMB(C,M);renderPerf();renderFuel(F);renderAd();
  renderAsp(C);renderAlerts(C,M,F,NT);renderFreq();
@@ -805,6 +806,35 @@ function renderDay(C){const w=S.wps;const el=$('dbar');if(w.length<2){el.style.c
  else{st.className='daystat ok';st.textContent=`✓ Flug liegt im Tageslicht. Puffer bis Sonnenuntergang: ${hm(res)} h.`}
  $('dayg').innerHTML=[[lt(sr),`Sonnenaufgang ${a.id}`],[lt(dep),'Abflug (geplant)'],[lt(arr),'Landung (geplant)'],[lt(ss),`Sonnenuntergang ${d.id}`],[(res>=0?'':'−')+hm(Math.abs(res))+' h','Puffer bis Sonnenuntergang']].map(x=>`<li><b>${x[0]}</b><small>${esc(x[1])}</small></li>`).join('');
  $('daytxt').textContent=`Hell = Tag, Verlauf = bürgerliche Dämmerung (morgens ${a.id}, abends ${d.id}), magenta = dein Flug. Zeiten in Ortszeit dieses Geräts.`}
+// NOTAM-Kurzfassung auf Deutsch: Stichwort-Übersetzung (immer verfügbar), KI-Zusammenfassung wenn möglich
+const NTW=[[/\b(?:ACFT |AIRCRAFT )?WITH PPR ONLY\b|\bPPR ONLY\b|\bPPR REQ(?:UIRED)?\b|\bPPR\b/g,'nur mit vorheriger Genehmigung (PPR)'],[/(\d)\s?FT\b/g,'$1 ft'],[/(\d)\s?NM\b/g,'$1 NM'],[/\bONLY\b/g,'nur'],[/\bPARACHUTE JUMPING EXERCISE\b|\bPJE\b/g,'Fallschirmsprungbetrieb'],[/\bWILL TAKE PLACE\b|\bTAKES PLACE\b/g,'findet statt'],[/\bNOT AVBL\b|\bNOT AVAILABLE\b/g,'nicht verfügbar'],[/\bU\/S\b|\bUNSERVICEABLE\b|\bOUT OF SERVICE\b/g,'außer Betrieb'],
+ [/\bCLSD\b|\bCLOSED\b/g,'gesperrt'],[/\bDUE TO\b|\bDUE\b/g,'wegen'],[/\bWIP\b|\bWORK IN PROGRESS\b|\bCONST(?:RUCTION)?\b/g,'Bauarbeiten'],[/\bMAINT(?:ENANCE)?\b/g,'Wartung'],
+ [/\bRWY\b|\bRUNWAY\b/g,'Piste'],[/\bTWY\b|\bTAXIWAY\b/g,'Rollweg'],[/\bAPRON\b|\bAPN\b/g,'Vorfeld'],[/\bTHR\b/g,'Schwelle'],[/\bAD\b|\bAERODROME\b|\bAIRFIELD\b/g,'Flugplatz'],[/\bHEL(?:IPORT)?\b/g,'Hubschrauberlandeplatz'],
+ [/\bOBST(?:ACLE)?S?\b/g,'Hindernis'],[/\bCRANES?\b/g,'Kran'],[/\bERECTED\b/g,'errichtet'],[/\bWIND TURBINES?\b|\bWINDMILLS?\b/g,'Windkraftanlage'],[/\bMAST\b/g,'Mast'],[/\bTOWER\b/g,'Turm'],
+ [/\bNOT LGTD\b|\bUNLIGHTED\b|\bNOT LIGHTED\b/g,'unbeleuchtet'],[/\bLGTD\b|\bLIGHTED\b/g,'beleuchtet'],[/\bLGT(?:ING)?\b/g,'Befeuerung'],
+ [/\bPSN\b|\bPOSITION\b/g,'Position'],[/\bELEV\b/g,'Höhe'],[/\bHGT\b|\bHEIGHT\b/g,'Höhe'],[/\bAGL\b/g,'über Grund'],[/\bAMSL\b|\bMSL\b/g,'über NN'],[/\bSFC\b|\bGND\b/g,'Boden'],[/\bUNL\b/g,'unbegrenzt'],
+ [/\bACTIVATED\b/g,'aktiviert'],[/\bACT(?:IVE)?\b/g,'aktiv'],[/\bRESTRICTED\b/g,'beschränkt'],[/\bPROHIBITED\b/g,'verboten'],[/\bDANGER\b/g,'Gefahr'],[/\bAIRSPACE\b/g,'Luftraum'],[/\bAREA\b/g,'Gebiet'],
+ [/\bTEMPO(?:RARY)?\b/g,'vorübergehend'],[/\bTRA\b/g,'Reservierungsgebiet (TRA)'],[/\bTSA\b/g,'abgetrennter Luftraum (TSA)'],[/\bUAS\b|\bDRONES?\b|\bUNMANNED AIRCRAFT\b/g,'Drohnen'],
+ [/\bMIL(?:ITARY)?\b/g,'Militär'],[/\bEXER(?:CISE)?\b/g,'Übung'],[/\bFLT\b|\bFLIGHTS?\b/g,'Flüge'],[/\bACFT\b|\bAIRCRAFT\b/g,'Luftfahrzeuge'],[/\bGLD\b|\bGLIDERS?\b|\bGLIDING\b/g,'Segelflug'],[/\bWINCH LAUNCH(?:ING)?\b|\bWINCH\b/g,'Windenstart'],
+ [/\bBALLOONS?\b/g,'Ballon'],[/\bFIREWORKS?\b/g,'Feuerwerk'],[/\bLASER\b/g,'Laser'],[/\bBIRDS?\b/g,'Vögel'],[/\bAEROBATICS?\b|\bACROBATIC FLT\b/g,'Kunstflug'],[/\bMODEL\b/g,'Modell'],
+ [/\bWI\b|\bWITHIN\b/g,'innerhalb'],[/\bRADIUS\b/g,'Radius'],[/\bCENTRE\b|\bCENTER\b|\bCENTRED ON\b/g,'Mittelpunkt'],[/\bBTN\b|\bBETWEEN\b/g,'zwischen'],[/\bAND\b/g,'und'],[/\bOR\b/g,'oder'],[/\bWITH\b/g,'mit'],
+ [/\bFM\b|\bFROM\b/g,'ab'],[/\bTIL\b|\bUNTIL\b/g,'bis'],[/\bTO\b/g,'bis'],[/\bH24\b/g,'rund um die Uhr'],[/\bDAILY\b/g,'täglich'],[/\bEXC\b|\bEXCEPT\b/g,'außer'],[/\bSR\b/g,'Sonnenaufgang'],[/\bSS\b/g,'Sonnenuntergang'],
+ [/\bMON\b/g,'Mo'],[/\bTUE\b/g,'Di'],[/\bWED\b/g,'Mi'],[/\bTHU\b/g,'Do'],[/\bFRI\b/g,'Fr'],[/\bSAT\b/g,'Sa'],[/\bSUN\b/g,'So'],
+ [/\bFREQ\b|\bFREQUENCY\b/g,'Frequenz'],[/\bCHANGED\b|\bCHG\b/g,'geändert'],[/\bTWR\b/g,'Turm'],[/\bINFO\b/g,'Info'],[/\bOPS\b|\bOPR\b|\bOPERATIONS?\b/g,'Betrieb'],
+ [/\bHOURS? OF SER(?:VICE)?\b|\bHR SER\b/g,'Betriebszeiten'],[/\bAVBL\b|\bAVAILABLE\b/g,'verfügbar'],[/\bREF\b/g,'siehe'],[/\bDEG\b/g,'Grad'],[/\bIN USE\b/g,'in Betrieb'],[/\bFUEL\b/g,'Kraftstoff'],
+ [/\bPAX\b/g,'Passagiere'],[/\bSKED\b/g,'planmäßig'],[/\bINTL\b/g,'international'],[/\bVFR\b/g,'VFR'],[/\bIFR\b/g,'IFR'],[/\bREQ(?:UIRED)?\b/g,'erforderlich'],[/\bNOT PERMITTED\b/g,'nicht erlaubt'],[/\bPERMITTED\b|\bALLOWED\b/g,'erlaubt'],
+ [/\bLIMITED\b/g,'eingeschränkt'],[/\bTHE\b|\bA\b|\bAN\b|\bIS\b|\bARE\b|\bBE\b|\bWILL\b/g,''],[/\bOF\b/g,''],[/\bFOR\b/g,'für'],[/\bON\b/g,'auf'],[/\bAT\b/g,'bei'],[/\bIN\b/g,'in'],[/\bBY\b/g,'durch']];
+function ntGloss(n){let t=String(n.raw||'').replace(/\s+/g,' ').trim();if(!t)return '';
+ t=t.replace(/(\d{2})(\d{2})(\d{2})?([NS])\s?(\d{3})(\d{2})(\d{2})?([EW])/g,(q,a,b,c,ns,d,e,f,ew)=>`${+a}°${b}'${ns==='S'?'S':'N'} ${+d}°${e}'${ew==='W'?'W':'O'}`);
+ for(const [r,v] of NTW)t=t.replace(r,v);t=t.replace(/\s+([.,;:])/g,'$1').replace(/\s{2,}/g,' ').trim().replace(/([.!?]\s+)([a-zäöü])/g,(q,a,b)=>a+b.toUpperCase());
+ if(t.length>220)t=t.slice(0,217).replace(/\s\S*$/,'')+' …';return t.charAt(0).toUpperCase()+t.slice(1)}
+let NTX=null;
+function ntTranslate(NT){S.ntDe=S.ntDe||{};const miss=NT.filter(n=>n.raw&&!S.ntDe[n.id+'|'+n.raw.length]).slice(0,25);if(!miss.length||NTX)return;
+ NTX=setTimeout(async()=>{try{const sm=await Promise.race([smP,new Promise(r=>setTimeout(()=>r(null),4000))]);if(!sm)return;
+  const p=`Übersetze und fasse diese NOTAMs für einen deutschen VFR-Ultraleichtpiloten zusammen. Für jede NOTAM ein bis zwei kurze, verständliche deutsche Sätze ohne Abkürzungen: was ist los, wo, wann (UTC) und in welchen Höhen. Nichts hinzuerfinden, nichts weglassen, was für die Sicherheit wichtig ist. Antworte ausschließlich mit JSON: {"ID":"Zusammenfassung", ...}.\n\n`+miss.map(n=>`ID ${n.id}: ${String(n.raw).replace(/\s+/g,' ').slice(0,900)}`).join('\n');
+  const r=await sm(p,{modelTier:'default'});const m=(r.text||'').match(/\{[\s\S]*\}/);if(!m)return;const j=JSON.parse(m[0]);let k=0;
+  for(const n of miss){const v=j[n.id];if(typeof v==='string'&&v.trim()){S.ntDe[n.id+'|'+n.raw.length]=v.trim().slice(0,400);k++}}if(k)changed(true)}
+ catch(e){console.warn('NOTAM-Übersetzung',e)}finally{NTX=null}},1200)}
 function renderNotams(NT){
  const F=[['all','Alle'],['high','Nur wichtige'],['route','Auf meiner Strecke'],['act','Gilt zur Flugzeit'],['dep','Abflug'],['enr','Strecke'],['dest','Ziel'],['alt','Ausweich'],['open','Ungelesen']];
  $('nf').innerHTML=F.map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${S.nf===f[0]}">${f[1]}</button>`).join('');
@@ -816,7 +846,7 @@ function renderNotams(NT){
  const where=n=>n.grp==='dep'&&(n.x??0)<3?'am Abflugplatz':n.grp==='dest'&&(n.x??0)<3?'am Zielflugplatz':n.x==null?'Gebietsmeldung':n.x<0.5?`auf der Strecke bei ${f0(n.s)} NM`:`${f1(n.x)} NM ${n.side>0?'links':'rechts'} der Strecke bei ${f0(n.s)} NM`;
  const relT=n=>n.score<=1?['sehr relevant','var(--bad)']:n.score<=3?['relevant','var(--warn)']:['wenig relevant','var(--mut)'];
  $('ntm').innerHTML=vis.map(n=>{const k=!n.act||n.far||n.above?'var(--line)':{high:'var(--bad)',mid:'var(--warn)',low:'var(--c)'}[n.sev]||'var(--mut)';const fd=s=>{const t=ntTime(s);return isFinite(t)?new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC':'–'};
-  return `<div class="nt ${S.read[n.id]?'read':''}" style="--k:${k}"><input type="checkbox" data-n="${esc(n.id)}" aria-label="${esc(n.id)} gelesen" ${S.read[n.id]?'checked':''}><div><div class="hd"><b>${esc(n.id)} · ${esc(n.loc)}</b><span class="tag" style="--k:${relT(n)[1]}">${relT(n)[0]}</span><span class="tag">${gn[n.grp]||esc(n.grp)}</span><span class="tag" style="--k:var(--c)">${where(n)}</span>${n.act?'<span class="tag" style="--k:var(--bad)">gilt zur Flugzeit</span>':'<span class="tag">nicht zur Flugzeit</span>'}${n.above?'<span class="tag">über Flughöhe</span>':''}<span class="note">${fd(n.from)} bis ${n.to?fd(n.to):'unbefristet'}${n.est?' (EST)':''}${n.lo!=null?` · ${f0(n.lo)}–${f0(n.hi)} ft`:''}</span></div>${n.de?`<p>${esc(n.de)}</p>`:''}<p class="raw">${esc(n.raw)}</p></div></div>`}).join('')||'<p class="note">Keine NOTAMs für diesen Filter. Offizielles Briefing abrufen und den Text oben einfügen.</p>';
+  return `<div class="nt ${S.read[n.id]?'read':''}" style="--k:${k}"><input type="checkbox" data-n="${esc(n.id)}" aria-label="${esc(n.id)} gelesen" ${S.read[n.id]?'checked':''}><div><div class="hd"><b>${esc(n.id)} · ${esc(n.loc)}</b><span class="tag" style="--k:${relT(n)[1]}">${relT(n)[0]}</span><span class="tag">${gn[n.grp]||esc(n.grp)}</span><span class="tag" style="--k:var(--c)">${where(n)}</span>${n.act?'<span class="tag" style="--k:var(--bad)">gilt zur Flugzeit</span>':'<span class="tag">nicht zur Flugzeit</span>'}${n.above?'<span class="tag">über Flughöhe</span>':''}<span class="note">${fd(n.from)} bis ${n.to?fd(n.to):'unbefristet'}${n.est?' (EST)':''}${n.lo!=null?` · ${f0(n.lo)}–${f0(n.hi)} ft`:''}</span></div>${n.de?`<p>${esc(n.de)}</p>`:''}<p class="raw">${esc(n.raw)}</p>${(()=>{const ai=(S.ntDe||{})[n.id+'|'+String(n.raw||'').length];const t=ai||ntGloss(n);return t?`<p class="ntde"><b>Auf Deutsch:</b> ${esc(t)}${ai?'':' <span class="ntq">(Stichwort-Übersetzung)</span>'}</p>`:''})()}</div></div>`}).join('')||'<p class="note">Keine NOTAMs für diesen Filter. Offizielles Briefing abrufen und den Text oben einfügen.</p>';
  const hi=NT.filter(n=>n.act&&n.sev==='high'&&!n.far&&!n.above);$('nt-h').textContent=NT.length?`NOTAM-Briefing: ${NT.length} Meldungen, ${hi.length} wichtig zur Flugzeit`:'NOTAM-Briefing'}
 function renderMB(C,M){const m=S.mb;const tb=$('mbt').tBodies[0];
  if(tb.rows.length!==m.rows.length)tb.innerHTML=m.rows.map((r,i)=>`<tr><td>${esc(r[0])}</td><td><input data-mb="${i}" data-c="1" inputmode="decimal" aria-label="${esc(r[0])} Masse" value="${esc(r[1])}"></td><td><input data-mb="${i}" data-c="2" inputmode="decimal" aria-label="${esc(r[0])} Hebelarm" value="${esc(r[2])}"></td><td class="r" id="mbm${i}"></td></tr>`).join('');

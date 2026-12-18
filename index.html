@@ -158,13 +158,37 @@ tfoot td{font-weight:700}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 .mapctl button:disabled{opacity:.35;cursor:default}
 
-#home{position:fixed;inset:0;z-index:1001;background:radial-gradient(120% 90% at 50% 0%,#1b3556,#0a1522 70%);color:#e9f0f7;display:flex;align-items:center;justify-content:center;padding:24px}
-#home[hidden]{display:none}#home .in{width:min(860px,100%)}#home h1{font:700 clamp(40px,7vw,64px)/1 "Barlow Condensed",sans-serif;margin:0 0 4px;letter-spacing:.5px}#home h1 span{color:#ff4f9a}
-#home p.sub{margin:0 0 28px;color:#a9bbcd}#home .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-#home button.tile{all:unset;box-sizing:border-box;cursor:pointer;display:block;border-radius:18px;padding:26px 24px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);transition:transform .12s,background .12s}
-#home button.tile:hover,#home button.tile:focus-visible{background:rgba(255,255,255,.11);transform:translateY(-2px);outline:2px solid #ff4f9a}
-#home .tile .ic{font-size:40px;line-height:1}#home .tile b{display:block;font:700 30px/1.1 "Barlow Condensed",sans-serif;margin:12px 0 6px}#home .tile small{color:#b7c6d5;font-size:15px;line-height:1.4}
-#home .tile .st{display:block;margin-top:12px;font-size:13px;color:#ff9cc6}
+#home{position:fixed;inset:0;z-index:1001;overflow:auto;color:#e9f0f7;background:radial-gradient(70% 55% at 85% -5%,rgba(255,79,154,.13),transparent 60%),radial-gradient(120% 90% at 15% 0%,#17324f,#0a1522 62%);display:flex;justify-content:center;padding:max(28px,env(safe-area-inset-top)) 24px max(24px,env(safe-area-inset-bottom));font-family:Barlow,"Segoe UI",system-ui,sans-serif}
+#home[hidden]{display:none}#home::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(85% 75% at 50% 35%,#000 20%,transparent 75%);mask-image:radial-gradient(85% 75% at 50% 35%,#000 20%,transparent 75%)}
+#home .deco{position:fixed;right:-40px;bottom:-30px;width:min(560px,70vw);pointer-events:none;opacity:.5}
+#home .in{position:relative;width:min(940px,100%);display:flex;flex-direction:column;min-height:100%}
+#home .hhead{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;padding-bottom:22px;margin-bottom:26px;border-bottom:1px solid rgba(255,255,255,.09)}
+#home .brand{display:flex;align-items:center;gap:14px}#home .logo{width:54px;height:54px;flex:none;border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#ff6aab,#c8005f);box-shadow:0 10px 26px rgba(200,0,95,.35),inset 0 1px 0 rgba(255,255,255,.35)}#home .logo svg{width:32px;height:32px;fill:#fff;transform:rotate(45deg)}
+#home h1{font:700 42px/1 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.3px;color:#fff}#home h1 span{color:#ff4f9a}
+#home .hsub{margin:5px 0 0;color:#8ea3b9;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+#home .clk{display:flex;gap:6px;align-items:stretch}#home .clk div{min-width:84px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);text-align:center}
+#home .clk b{display:block;font:600 26px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#fff}#home .clk small{display:block;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#7d92a8}
+#home .lbl{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#7d92a8}
+#home .plan{border-radius:16px;padding:18px 22px;margin-bottom:18px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.10);box-shadow:0 14px 34px rgba(0,0,0,.22)}
+#home .plan .ph{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}#home .plan .ph span:last-child{color:#a9bbcd;font-size:14px}
+#home .rt{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:10px 0 14px}#home .rt .ap b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif;color:#fff;letter-spacing:.5px}#home .rt .ap small{display:block;color:#a9bbcd;font-size:14px;margin-top:3px}
+#home .arw{flex:1;min-width:70px;max-width:240px;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 4px}#home .arw small{font-size:12px;color:#8ea3b9;white-space:nowrap}#home .ar{width:100%;height:2px;position:relative;background:repeating-linear-gradient(90deg,#ff4f9a 0 7px,transparent 7px 12px)}#home .ar::after{content:"";position:absolute;right:-3px;top:-5px;border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #ff4f9a}#home .kp .u{font:500 14px Barlow,sans-serif;color:#a9bbcd;margin-left:3px}
+#home .kp{list-style:none;margin:0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+#home .kp b{display:block;font:600 24px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;color:#fff}#home .kp small{display:block;margin-top:4px;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#7d92a8}
+#home .gng{display:flex;align-items:center;gap:10px;margin-top:14px;padding:10px 14px;border-radius:10px;font-size:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}#home .gng b{font-weight:700}
+#home .dot{width:9px;height:9px;flex:none;border-radius:50%;background:#6f8399;box-shadow:0 0 0 4px rgba(111,131,153,.18)}#home .ok .dot{background:#3ecf8e;box-shadow:0 0 0 4px rgba(62,207,142,.18)}#home .warn .dot{background:#f5b942;box-shadow:0 0 0 4px rgba(245,185,66,.18)}#home .bad .dot{background:#ff5c6c;box-shadow:0 0 0 4px rgba(255,92,108,.2)}
+#home .empty{color:#a9bbcd;margin:8px 0 0;font-size:15px}
+#home .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+#home button.tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;min-height:230px;border-radius:16px;padding:22px;background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.10);box-shadow:0 14px 34px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05);transition:transform .15s,border-color .15s,background .15s}
+#home button.tile:hover{transform:translateY(-2px);border-color:rgba(255,79,154,.55);background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.035))}#home button.tile:focus-visible{outline:2px solid #ff4f9a;outline-offset:3px}#home button.tile:active{transform:translateY(0)}
+#home .tile .th{display:flex;justify-content:space-between;align-items:flex-start}#home .tile .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#ff4f9a;background:rgba(255,79,154,.10);border:1px solid rgba(255,79,154,.32)}#home .tile .ico svg{width:28px;height:28px}
+#home .tile .num{font:600 14px/1 "Barlow Condensed",sans-serif;letter-spacing:.18em;color:#5f7389}
+#home .tile b{display:block;font:700 30px/1.05 "Barlow Condensed",sans-serif;color:#fff;margin:18px 0 6px}#home .tile small{color:#a9bbcd;font-size:15px;line-height:1.45;margin-bottom:18px}
+#home .tile .ft{margin-top:auto;padding-top:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid rgba(255,255,255,.08);margin-top:auto}#home .tile .tx{height:16px}
+#home .tile .st{display:flex;align-items:center;gap:10px;font-size:13px;color:#c9d6e2}#home .tile .go{font-weight:700;font-size:14px;color:#ff4f9a;white-space:nowrap;transition:transform .15s}#home button.tile:hover .go{transform:translateX(3px)}
+#home button.tile.off{opacity:.6}#home button.tile.off .go{color:#8ea3b9}
+#home .hmain{margin:auto 0}#home .hfoot{padding-top:26px;display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;font-size:12px;color:#6f8399}#home .hfoot span:first-child::before{content:"⚠ ";color:#f5b942}
+@media (max-width:640px){#home{padding:max(18px,env(safe-area-inset-top)) 16px 18px}#home h1{font-size:34px}#home .logo{width:46px;height:46px}#home .clk{width:100%}#home .clk div{flex:1}#home .arw{min-width:34px;flex:0 1 60px}#home .arw small{display:none}#home .rt{flex-wrap:nowrap;gap:10px}#home .rt .ap b{font-size:26px}#home .kp{grid-template-columns:repeat(3,1fr)}#home .kp b{font-size:21px}#home .hsub{letter-spacing:.08em}#home button.tile{min-height:0}}
 #flug{position:fixed;inset:0;z-index:1000;background:#081018;color:#e9f0f7;display:grid;grid-template-rows:auto 1fr auto}#flug[hidden]{display:none}
 #flug .flbar{display:flex;align-items:center;gap:12px;padding:8px 12px;background:#0f1d2c;border-bottom:1px solid #22344a;flex-wrap:wrap}
 #flug .flbar b{font:700 20px "Barlow Condensed",sans-serif}#flug .flbar .sp{flex:1}
@@ -192,12 +216,18 @@ tfoot td{font-weight:700}
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 </head>
 <body>
-<div id="home" role="dialog" aria-label="Startmenü"><div class="in">
-<h1>Sky<span>Angel</span></h1><p class="sub">VFR · Ultraleicht</p>
+<div id="home" role="dialog" aria-label="Startmenü">
+<svg class="deco" viewBox="0 0 560 360" aria-hidden="true" fill="none"><path d="M40 320C140 300 170 210 260 190S420 150 520 40" stroke="#ff4f9a" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 8"/><g stroke="#ff4f9a" stroke-opacity=".45" stroke-width="2"><circle cx="40" cy="320" r="7"/><circle cx="260" cy="190" r="6"/><circle cx="520" cy="40" r="7"/></g><g stroke="#fff" stroke-opacity=".07"><circle cx="260" cy="190" r="60"/><circle cx="260" cy="190" r="120"/><circle cx="260" cy="190" r="180"/></g></svg>
+<div class="in"><div class="hmain">
+<header class="hhead"><div class="brand"><span class="logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><div><h1>Sky<span>Angel</span></h1><p class="hsub">Flugvorbereitung und Navigation · VFR UL</p></div></div>
+<div class="clk" aria-label="Uhrzeit"><div><b id="hLT">--:--</b><small>Ortszeit</small></div><div><b id="hUTC">--:--</b><small>UTC</small></div></div></header>
+<section class="plan" id="hPlan" aria-label="Aktuelle Planung"></section>
 <div class="tiles">
-<button type="button" class="tile" id="goPrep"><span class="ic">🗺️</span><b>Flugvorbereitung</b><small>Route, Navlog, Wetter, NOTAMs und Kraftstoff planen.</small><span class="st" id="homePrep"></span></button>
-<button type="button" class="tile" id="goFly"><span class="ic">✈️</span><b>Flug</b><small>Navigation während des Fluges: Karte mit deiner Position, Kurs, Entfernung und Zeit zum nächsten Punkt.</small><span class="st" id="homeFly"></span></button>
-</div></div></div>
+<button type="button" class="tile" id="goPrep"><span class="th"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="num">01</span></span><b>Flugvorbereitung</b><small>Route, Navlog, Wetter, NOTAMs und Kraftstoff.</small><span class="ft"><span class="st" id="homePrep"></span><span class="go">Öffnen →</span></span></button>
+<button type="button" class="tile" id="goFly"><span class="th"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/><path d="M12 7.6l3.4 8.6-3.4-1.9-3.4 1.9z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="num">02</span></span><b>Flug</b><small>Karte mit GPS-Position, Steuerkurs, Entfernung und Zeit zum nächsten Punkt.</small><span class="ft"><span class="st" id="homeFly"></span><span class="go">Starten →</span></span></button>
+</div></div>
+<footer class="hfoot"><span>Nicht zur Navigation zugelassen. Navigiert wird nach Sicht und ICAO-Karte.</span><span id="hData"></span></footer>
+</div></div>
 <div id="flug" hidden aria-label="Flugmodus">
 <div class="flbar"><button type="button" class="fb" id="flHome">⌂ Home</button><b id="flTitle">Flug</b><span class="gps" id="flGps">GPS …</span><span class="sp"></span>
 <button type="button" class="fb" id="flPrev">◀ Zurück</button><button type="button" class="fb" id="flNext">Weiter ▶</button><button type="button" class="fb" id="flFollow" aria-pressed="true">Karte folgt</button><button type="button" class="fb pri" id="flStart">Flug starten</button></div>
@@ -804,16 +834,35 @@ $('wps').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;con
  if(b.dataset.a==='rm'){w.splice(i,1);S.legs.splice(Math.min(i,S.legs.length),1)}else{const j=b.dataset.a==='up'?i-1:i+1;[w[i],w[j]]=[w[j],w[i]]}view=null;buildRoute();changed(true)};
 $('nl').oninput=e=>{const t=e.target;if(t.dataset.l==null)return;const i=+t.dataset.l;S.legs[i]=S.legs[i]||{};S.legs[i][t.dataset.k]=t.value;changed()};
 $('mbt').oninput=e=>{const t=e.target;if(t.dataset.mb==null)return;S.mb.rows[+t.dataset.mb][+t.dataset.c]=t.value;changed()};
-loadWX().then(()=>changed(true)).catch(()=>{});
+loadWX().then(()=>{changed(true);if(!$('home').hidden)homeClock()}).catch(()=>{});
 $('f-var').addEventListener('blur',()=>changed(true));
 {const fr=()=>S&&S.mb&&S.mb.rows.find(r=>/kraftstoff/i.test(r[0]));const e=$('fu-ob');e.oninput=()=>{const r=fr();if(r){r[1]=e.value;changed()}};const sync=()=>{const r=fr();if(r&&document.activeElement!==e)e.value=r[1]};const _ra=renderAll;renderAll=function(){_ra();sync()};sync()}
 
 // ===== Startmenü und Flugmodus =====
 var FLY=false;const FL={i:0,pos:null,src:'none',t0:null,follow:true,watch:null,lock:null,last:0,acc:null};
 const mapHome=document.querySelector('.mapbox').parentNode,mapNext=document.querySelector('.mapbox').nextSibling;
-function showHome(){FL_stop();$('home').hidden=false;const w=S&&S.wps||[];$('homePrep').textContent=w.length>1?`Aktuell: ${w[0].id} → ${w.at(-1).id}`:'Noch keine Route geplant';$('homeFly').textContent=w.length>1?`Bereit: ${w.length-1} Teilstrecke${w.length>2?'n':''}`:'Zuerst eine Route planen';}
+var HCLK=0;
+function homeClock(){const d=new Date();$('hLT').textContent=p2(d.getHours())+':'+p2(d.getMinutes());$('hUTC').textContent=p2(d.getUTCHours())+':'+p2(d.getUTCMinutes());
+ if(WX&&WX.t0){const r=new Date(WX.t0);$('hData').textContent=`Wind: ${WX.src}, Lauf ${p2(r.getUTCDate())}.${p2(r.getUTCMonth()+1)}. ${p2(r.getUTCHours())} UTC`}else $('hData').textContent=''}
+function homeRefresh(){const w=S&&S.wps||[];const has=w.length>1;const P=$('hPlan');
+ const ds=new Date(has?depMs():Date.now()).toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'});
+ if(!has)P.innerHTML=`<div class="ph"><span class="lbl">Aktuelle Planung</span><span>${ds}</span></div><p class="empty">Noch keine Route geplant. Öffne die Flugvorbereitung und gib Abflug und Ziel ein.</p>`;
+ else{const C=calc(),a=w[0],z=w.at(-1),nwp=w.slice(1,-1),st=nwp.filter(p=>p.stop).length,tp=nwp.length-st;
+  const via=[tp?`über ${tp} Wendepunkt${tp>1?'e':''}`:'Direkt',st?`${st} Zwischenlandung${st>1?'en':''}`:''].filter(Boolean).join(' · ');
+  const al=[...document.querySelectorAll('#alerts li')].map(li=>({c:li.className,t:(li.querySelector('b')||{}).textContent||''}));
+  const bad=al.filter(x=>x.c==='bad'),wn=al.filter(x=>x.c==='warn');
+  const g=bad.length?['bad','No-Go','kritisch: '+bad.map(x=>x.t).join(', ')]:wn.length?['warn','Noch offen',wn.map(x=>x.t).join(', ')]:['ok','Go','alle Punkte im grünen Bereich'];
+  const kp=[[f1(C.dist),'NM','Strecke'],[hm(C.min),'h','Flugzeit'],[lt(depMs()),'','Abflug'],[lt(C.arr),'','Landung'],[Number(num(S.f.alt)).toLocaleString('de-DE'),'ft','Flughöhe']];
+  P.innerHTML=`<div class="ph"><span class="lbl">Aktuelle Planung</span><span>${ds}</span></div>
+<div class="rt"><span class="ap"><b>${esc(a.id)}</b><small>${esc(a.name||'')}</small></span><span class="arw"><small>${esc(via)}</small><span class="ar"></span></span><span class="ap"><b>${esc(z.id)}</b><small>${esc(z.name||'')}</small></span></div>
+<ul class="kp">${kp.map(k=>`<li><b>${k[0]}${k[1]?`<span class="u">${k[1]}</span>`:''}</b><small>${k[2]}</small></li>`).join('')}</ul>
+<div class="gng ${g[0]}"><i class="dot"></i><span><b>${g[1]}</b> · ${esc(g[2])}</span></div>`}
+ $('homePrep').className='st '+(has?'ok':'');$('homePrep').innerHTML=`<i class="dot"></i>${has?'Planung vorhanden':'Neue Route planen'}`;
+ $('homeFly').className='st '+(has?'ok':'');$('homeFly').innerHTML=`<i class="dot"></i>${has?`Bereit · ${w.length-1} Teilstrecke${w.length>2?'n':''}`:'Zuerst eine Route planen'}`;
+ $('goFly').classList.toggle('off',!has)}
+function showHome(){FL_stop();$('home').hidden=false;$('home').scrollTop=0;try{homeRefresh()}catch(e){console.error(e)}homeClock();clearInterval(HCLK);HCLK=setInterval(()=>{if($('home').hidden)clearInterval(HCLK);else homeClock()},10000)}
 function showPrep(){FL_stop();$('home').hidden=true;$('flug').hidden=true;document.body.style.overflow='';}
-function FL_start(){if(!S||S.wps.length<2){$('homeFly').textContent='Bitte zuerst in der Flugvorbereitung Abflug und Ziel eingeben.';return}
+function FL_start(){if(!S||S.wps.length<2){$('homeFly').className='st warn';$('homeFly').innerHTML='<i class="dot"></i>Erst Abflug und Ziel eingeben';return}
  $('home').hidden=true;$('flug').hidden=false;document.body.style.overflow='hidden';FLY=true;hidePop();
  $('flmap').appendChild(document.querySelector('.mapbox'));FL.i=Math.min(FL.i,S.wps.length-2);
  $('flTitle').textContent=`${S.wps[0].id} → ${S.wps.at(-1).id}`;

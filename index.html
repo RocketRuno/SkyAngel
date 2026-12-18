@@ -195,6 +195,12 @@ tfoot td{font-weight:700}
 .mapbox,#map,#flmap{--mag:#b0004f}:root{--c:#163f8f;--ctr:#8e1047;--rmz:#05595f;--edr:#a30f0f;--edd:#a04a00;--pje:#56208f;--windc:#3c566d;--waterl:#2f6f96}.top h1 span{color:#a9cdf5}.top p{color:#cfe0f4}.top{border-bottom:1px solid #163d70}
 .altplan{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:10px 0}.altplan .note{font-size:13px;color:var(--mut);flex:1;min-width:240px}
 .vprof{--mag:#c8005f;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 4px 2px;margin:6px 0 10px}.vprof svg{display:block;width:100%;height:auto;font-family:Barlow,sans-serif}.vprof.mini{margin:8px 0 6px;padding:2px}.vprof .lg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mut);padding:2px 10px 6px}.vprof .lg i{display:inline-block;width:14px;height:10px;margin-right:5px;vertical-align:-1px;border:1.5px solid currentColor}
+.hero{grid-template-areas:"map side" "prof prof" "leg leg" "info info";gap:14px 20px;padding-top:18px;padding-bottom:24px;align-items:stretch}.hero>.mapcol{grid-area:map;min-width:0}.hero>.side{grid-area:side}.hero>.profp{grid-area:prof}.hero>.legend{grid-area:leg;margin:0}.hero>#mapinfo{grid-area:info;margin:0;font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}.panel .ph{background:var(--soft);border-bottom:1px solid var(--line);padding:8px 12px;font-weight:700;font-size:14px;color:var(--ink);min-height:0;margin:0}.panel .ph.sub{border-top:1px solid var(--line);margin-top:auto}
+.side.panel{display:flex;flex-direction:column}.side .alerts{margin:0;gap:0}.side .alerts li{border:0;border-bottom:1px solid var(--line);border-inline-start:5px solid var(--k,var(--mut));border-radius:0;padding:9px 12px}.side .alerts li:last-child{border-bottom:0}.side .alerts small{font-size:13px}
+.side .freq{padding:10px 12px 12px;gap:8px}.side .freq li{padding:7px 10px}.side .freq b{font-size:19px}.side .freq small{font-size:12px;line-height:1.3;display:block}
+.profp .vprof.mini{border:0;border-radius:0;margin:0;padding:4px 4px 0}.legend.panel summary.ph{cursor:pointer;display:flex;align-items:center;min-height:38px}.legend.panel .lg{padding-top:8px}
+@media(max-width:900px){.hero{grid-template-areas:"map" "prof" "side" "leg" "info"}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -234,18 +240,18 @@ tfoot td{font-weight:700}
 </div></nav>
 <main>
 <section class="wrap hero" id="karte" aria-label="Karte und Go/No-Go">
-<div>
+<div class="mapcol">
 <div class="mapbox"><canvas id="bmc" aria-hidden="true"></canvas><span id="colprobe" hidden></span><svg id="map" role="img" aria-label="Karte der Route"></svg>
 <div id="pop" hidden role="dialog" aria-label="Info zur Kartenstelle"></div><div class="mapctl"><button type="button" id="zundo" aria-label="Letzten Schritt rückgängig" title="Letzten Schritt rückgängig (⌘Z)" disabled>↶</button><button type="button" id="zin" aria-label="Hineinzoomen">+</button><button type="button" id="zout" aria-label="Herauszoomen">−</button><button type="button" id="zfit" aria-label="Ganze Route zeigen" title="Route">⤢</button><button type="button" id="zedit" aria-pressed="false" aria-label="Route auf der Karte bearbeiten" title="Route bearbeiten">✎</button><button type="button" id="zde" aria-label="Ganz Deutschland zeigen" title="Deutschland">DE</button></div></div>
-<div class="vprof mini" id="vprofm"></div>
-<details class="legend" open><summary>Kartenlegende und Ebenen</summary><div id="layers" class="lg"></div></details>
-<div id="mapinfo" aria-live="polite">Ziehen verschiebt die Karte, Mausrad oder zwei Finger zoomen, „DE“ zeigt ganz Deutschland. Tippe irgendwo auf die Karte für die Lufträume an dieser Stelle, auf einen Flugplatz zum Hinzufügen. Mit ✎ bearbeitest du die Route direkt auf der Karte.</div>
 </div>
-<div class="side">
-<h2>Go / No-Go</h2>
+<div class="side panel"><div class="ph">Go / No-Go</div>
 <ul class="alerts" id="alerts"></ul>
+<div class="ph sub">Frequenzen</div>
 <ul class="freq mono" id="freq"></ul>
 </div>
+<div class="panel profp"><div class="ph">Höhenprofil</div><div class="vprof mini" id="vprofm"></div></div>
+<details class="legend panel" open><summary class="ph">Kartenlegende und Ebenen</summary><div id="layers" class="lg"></div></details>
+<div id="mapinfo" aria-live="polite">Ziehen verschiebt die Karte, Mausrad oder zwei Finger zoomen, „DE“ zeigt ganz Deutschland. Tippe irgendwo auf die Karte für die Lufträume an dieser Stelle, auf einen Flugplatz zum Hinzufügen. Mit ✎ bearbeitest du die Route direkt auf der Karte.</div>
 </section>
 
 <section class="sec" id="route"><div class="wrap">
@@ -706,7 +712,7 @@ function renderProf(C,R,id='vprof',W0=1000,H0=320,mini=false){const el=$(id);if(
  const lg=[['C','Luftraum C / D'],['CTR','Kontrollzone'],['R','ED-R / Sperrgebiet'],['Q','ED-D'],['RMZ','RMZ / TMZ']].filter(x=>used.has(x[0])||(x[0]==='C'&&used.has('D'))||(x[0]==='R'&&used.has('P'))||(x[0]==='RMZ'&&used.has('TMZ')));
  if(mini){el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Höhenprofil der Route, klein">${o}</svg>`;return}
  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Höhenprofil der Route">${o}</svg><div class="lg"><span><i style="color:var(--mag);border:0;border-top:3px solid var(--mag);height:0"></i>Flughöhe</span>${lg.map(x=>`<span style="color:${AC[x[0]]}"><i></i><span style="color:var(--mut)">${x[1]}</span></span>`).join('')}<span><i style="color:#a89060;background:#c9b48a80;border:0"></i>Platzhöhe (kein Gelände)</span>${show.some(h=>h.inside&&/^(C|D|CTR|R|P)$/.test(h.a.t||h.a.c))?'<span style="color:var(--bad);font-weight:600">Rot umrandet: Flughöhe liegt im Luftraum</span>':''}</div>`}
-function renderAsp(C){const R=routeAsp(C);S._asp=R;try{(renderProf(C,R),renderProf(C,R,'vprofm',760,210,true))}catch(e){console.error(e)}const el=$('asl');if(!el)return;
+function renderAsp(C){const R=routeAsp(C);S._asp=R;try{(renderProf(C,R),renderProf(C,R,'vprofm',Math.max(560,Math.min(1400,($('vprofm')||{}).clientWidth||760)),200,true))}catch(e){console.error(e)}const el=$('asl');if(!el)return;
  const crit=c=>/^(C|CTR|R|P|D|Q)$/.test(c);
  el.tBodies[0].innerHTML=R.map(h=>{const c=h.a.t||h.a.c;let st,k;if(h.inside){st=crit(c)?'Flughöhe liegt darin':'durchflogen';k=crit(c)?'var(--bad)':'var(--warn)'}else if(h.below){st=`${f0(h.mar)} ft darunter`;k=h.mar<500?'var(--warn)':'var(--ok)'}else{st='darüber';k='var(--ok)'}
   return `<tr><td><b>${esc(h.a.n)}</b></td><td>${esc(ACN[c]||c)}</td><td class="mono">${esc(h.a.lo)} – ${esc(h.a.hi)}</td><td class="mono">${f0(h.s0)}–${f0(h.s1)} NM</td><td><span class="tag" style="--k:${k}">${st}</span></td></tr>`}).join('')||`<tr><td colspan="5">${aspList().length?'Keine Lufträume auf der Strecke gefunden.':'Luftraumdaten werden geladen.'}</td></tr>`}

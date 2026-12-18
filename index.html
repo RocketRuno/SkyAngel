@@ -164,7 +164,7 @@ tfoot td{font-weight:700}
 #home .in{width:min(720px,100%);box-sizing:border-box;margin:0 auto;padding:22px 16px max(16px,env(safe-area-inset-bottom));flex:1;display:flex;flex-direction:column}
 #home .lbl{font:600 13px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 6px 4px}
 #home .box{background:var(--card);border:1px solid var(--line);border-radius:6px;margin:0 0 22px;overflow:hidden}
-#home button.row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;cursor:pointer;border-top:1px solid var(--line)}#home button.row:first-child{border-top:0}
+#home button.row[hidden]{display:none}#home button.row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;cursor:pointer;border-top:1px solid var(--line)}#home button.row:first-child{border-top:0}
 #home button.row:hover{background:var(--soft)}#home button.row:focus-visible{outline:2px solid var(--hb);outline-offset:-2px}
 #home .row .ico{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:6px;background:var(--hb);color:#fff}#home .row .ico svg{width:22px;height:22px}
 #home .row .tx{flex:1;min-width:0}#home .row b{display:block;font:600 18px/1.2 Barlow,sans-serif}#home .row small{display:block;color:var(--mut);font-size:14px;line-height:1.35;margin-top:2px}
@@ -190,6 +190,9 @@ tfoot td{font-weight:700}
 #flug .inst b.big{font-size:clamp(40px,6vw,64px);color:#ff79b0}#flug .inst .bad b{color:#ff6b6b}#flug .inst .note2{font-size:13px;color:#a9bbcd}
 #flmap{position:relative;min-height:300px}#flmap .mapbox{position:absolute;inset:8px;border-radius:12px}
 #flug .fnote{padding:6px 12px;font-size:12.5px;color:#8fa4b8;background:#0b1520;border-top:1px solid #22344a}
+
+:root{color-scheme:light;--bg:#eef3f9;--card:#fff;--ink:#142a44;--mut:#526a85;--line:#d3dde9;--soft:#eef4fb;--navy:#1d4f91;--mag:#1d4f91;--land:#f4f6f2;--ok:#1d7a3a;--warn:#a86400;--bad:#c01c1c}
+.mapbox,#map,#flmap{--mag:#c8005f}.top h1 span{color:#a9cdf5}.top p{color:#cfe0f4}.top{border-bottom:1px solid #163d70}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -208,7 +211,7 @@ tfoot td{font-weight:700}
 <p class="lbl">Menü</p>
 <div class="box">
 <button type="button" class="row" id="goPrep"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><span class="tx"><b>Flugvorbereitung</b><small id="homePrep">Route, Navlog, Wetter, NOTAMs, Kraftstoff</small></span><span class="chev" aria-hidden="true">›</span></button>
-<button type="button" class="row" id="goFly"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/><path d="M12 7.6l3.4 8.6-3.4-1.9-3.4 1.9z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tx"><b>Flug</b><small id="homeFly">Navigation mit GPS</small></span><span class="chev" aria-hidden="true">›</span></button>
+<button type="button" class="row" id="goFly" hidden><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21"/><path d="M12 7.6l3.4 8.6-3.4-1.9-3.4 1.9z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tx"><b>Flug</b><small id="homeFly">Navigation mit GPS</small></span><span class="chev" aria-hidden="true">›</span></button>
 </div>
 <p class="lbl">Aktuelle Planung</p>
 <div class="box" id="hPlan"></div>

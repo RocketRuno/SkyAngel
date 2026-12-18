@@ -272,7 +272,7 @@ tfoot td{font-weight:700}
 <label>Kennzeichen<input id="f-reg" autocomplete="off"></label>
 <label>Muster<input id="f-type" autocomplete="off"></label>
 </div>
-<div class="wxbar"><b>Wetter und NOTAMs</b><span class="links" id="wxbtn"></span><button type="button" class="btn" id="wxauto">Wetter und NOTAMs abrufen</button><span class="note" id="wxstat">Ein Klick trägt den Höhenwind je Teilstrecke zur Überflugzeit in den Navlog ein (Wettermodell GFS) und holt METAR, TAF und NOTAMs.</span></div>
+<div class="wxbar"><b>Wetter und NOTAMs</b><span class="links" id="wxbtn"></span><button type="button" class="btn" id="wxauto">Wetter und NOTAMs abrufen</button><button type="button" class="btn sec" id="wxreset">Wetter zurücksetzen</button><span class="note" id="wxstat">Ein Klick trägt den Höhenwind je Teilstrecke zur Überflugzeit in den Navlog ein (Wettermodell GFS) und holt METAR, TAF und NOTAMs.</span></div>
 <div class="tbox scroll"><table class="mono" id="nl"><thead><tr><th>Teilstrecke</th><th>Höhe ft</th><th>Wind °/kt</th><th>rwK</th><th>LW</th><th>OM</th><th>mwSK</th><th>Dist NM</th><th>GS kt</th><th>Zeit</th><th>ETO</th><th>Kraftst. l</th></tr></thead><tbody></tbody><tfoot></tfoot></table></div>
 <div class="tot mono" id="tot"></div>
 <h3 style="margin-top:16px">Lufträume entlang der Strecke</h3>
@@ -933,6 +933,7 @@ function windAt(W,lat,lon,t,alt){const h=(t-W.t0)/36e5;if(!(h>=W.hrs[0]&&h<=W.hr
  const bil=a=>(a[y*nlo+x]*(1-tx)+a[y*nlo+x+1]*tx)*(1-ty)+(a[(y+1)*nlo+x]*(1-tx)+a[(y+1)*nlo+x+1]*tx)*ty;
  let u=0,v=0;for(const [k,wt] of [[ti,1-tt],[ti+1,tt]])for(const [m,wl] of [[li,1-lt],[li+1,lt]]){const c=W.d[k][m];u+=wt*wl*bil(c[0]);v+=wt*wl*bil(c[1])}
  const kt=Math.round(Math.hypot(u,v));let dir=Math.round((Math.atan2(-u,-v)*180/Math.PI+360)%360);if(dir===0)dir=360;return {dir:kt?dir:0,kt}}
+$('wxreset').onclick=()=>{S.wxRaw='';$('wxraw').value='';S.f.wd='';S.f.ws='';$('f-wd').value='';$('f-ws').value='';(S.legs||[]).forEach(l=>{if(l){delete l.wd;delete l.ws}});$('wxstat').textContent='Wetter zurückgesetzt: Wind im Navlog und METAR/TAF geleert. NOTAMs bleiben erhalten.';buildRoute();changed(true)};
 $('wxauto').onclick=async()=>{const st=$('wxstat'),b=$('wxauto');
  const ids=[...new Set([...S.wps.map(x=>x.id),S.alt].filter(x=>/^[A-Z]{4}$/.test(x||'')))];
  if(!ids.length){st.textContent='Bitte zuerst Abflug- und Zielflugplatz eingeben.';return}

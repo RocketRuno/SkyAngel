@@ -192,7 +192,7 @@ tfoot td{font-weight:700}
 #flug .fnote{padding:6px 12px;font-size:12.5px;color:#8fa4b8;background:#0b1520;border-top:1px solid #22344a}
 
 :root{color-scheme:light;--bg:#eef3f9;--card:#fff;--ink:#142a44;--mut:#526a85;--line:#d3dde9;--soft:#eef4fb;--navy:#1d4f91;--mag:#1d4f91;--land:#f4f6f2;--ok:#1d7a3a;--warn:#a86400;--bad:#c01c1c}
-.mapbox,#map,#flmap{--mag:#c8005f}.top h1 span{color:#a9cdf5}.top p{color:#cfe0f4}.top{border-bottom:1px solid #163d70}
+.mapbox,#map,#flmap{--mag:#b0004f}:root{--c:#163f8f;--ctr:#8e1047;--rmz:#05595f;--edr:#a30f0f;--edd:#a04a00;--pje:#56208f;--windc:#3c566d;--waterl:#2f6f96}.top h1 span{color:#a9cdf5}.top p{color:#cfe0f4}.top{border-bottom:1px solid #163d70}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -619,7 +619,7 @@ function drawMap(ovOnly){if(!S)return;const [W,H]=dims();if(!view)fitView();view
  const u=view.w/W,h=H*u,x0=view.cx-view.w/2,y0=view.cy-h/2;svg.setAttribute('viewBox',`${x0} ${y0} ${view.w} ${h}`);svg.style.height=H+'px';svg.style.setProperty('--u',u);
  const x0lon=10.4+x0/60/K0,x1lon=10.4+(x0+view.w)/60/K0,y0lat=51-y0/60,y1lat=51-(y0+h)/60;const ppn=1/u,inV=(x,y)=>x>x0-5*u&&y>y0-5*u&&x<x0+view.w+5*u&&y<y0+h+5*u;const L=S.lay;let o='';const r=v=>(v*u).toFixed(3);
  if(L.asp)for(const [i,a] of aspList().entries()){if(L[AGRP[a.t]||AGRP[a.c]]===0)continue;if(a.bb&&(a.bb[2]<x0lon||a.bb[0]>x1lon||a.bb[3]<y1lat||a.bb[1]>y0lat))continue;const col=AC[a.t]||AC[a.c]||'var(--mut)';const d=a.p.map((q,j)=>(j?'L':'M')+PJ(q[0],q[1]).map(v=>v.toFixed(2)).join(' ')).join('')+'Z';
-  o+=`<path d="${d}" fill="${col}" fill-opacity="${/R|P/.test(a.c)?0.14:0.06}" stroke="${col}" stroke-width="1.6" ${a.t==='RMZ'?'stroke-dasharray="6 4"':''} data-i="asp:${i}"/>`}
+  o+=`<path d="${d}" fill="${col}" fill-opacity="${/R|P/.test(a.c)?0.14:0.06}" stroke="${col}" stroke-width="2" ${a.t==='RMZ'?'stroke-dasharray="6 4"':''} data-i="asp:${i}"/>`}
  const occ=new Set(),free=(px,py,w,hh)=>{const c=[];for(let i=Math.floor(px/8);i<=Math.floor((px+w)/8);i++)for(let j=Math.floor(py/8);j<=Math.floor((py+hh)/8);j++){const k=i+','+j;if(occ.has(k))return false;c.push(k)}c.forEach(k=>occ.add(k));return true};
  const sx=x=>(x-x0)*ppn,sy=y=>(y-y0)*ppn;
  if(S.wps.length)S.wps.forEach(p=>{const [x,y]=PJ(p.lon,p.lat);free(sx(x)-8,sy(y)-24,70,30)});

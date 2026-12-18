@@ -607,7 +607,7 @@ function drawBase(){const c=$('bmc');if(!BM||!S||!view)return;const [W,H]=dims()
  x.globalAlpha=1;x.setLineDash([])}
 function preview(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!RV){drawMap();return}const [W,H]=dims(),u=view.w/W,k=RV.w/view.w,x0=view.cx-view.w/2,y0=view.cy-H*u/2;
   const t=`translate(${(RV.x0-x0)/u}px,${(RV.y0-y0)/u}px) scale(${k})`;$('bmc').style.transform=t;svg.style.transform=t});
- clearTimeout(idle);idle=setTimeout(()=>{cancelAnimationFrame(raf);drawMap()},160)}
+ clearTimeout(idle);if(performance.now()-(window._lastFull||0)>280){window._lastFull=performance.now();cancelAnimationFrame(raf);drawMap();return}idle=setTimeout(()=>{cancelAnimationFrame(raf);window._lastFull=performance.now();drawMap()},120)}
 const mapH=W=>FLY?Math.max(260,($('flmap').clientHeight||520)-16):Math.max(380,Math.min(Math.round(W*0.9),720));
 function dims(){const W=svg.clientWidth||600;return [W,mapH(W)]}
 function fitView(){const [W,H]=dims();const pts=[...S.wps];const a=S.alt&&IDX.get(S.alt);if(a)pts.push(mkwp(a));

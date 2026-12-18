@@ -790,9 +790,9 @@ function renderAlerts(C,M,F,NT){const A=[];const w=S.wps;
  
  $('alerts').innerHTML=A.map(a=>`<li class="${a[0]}"><a href="#${a[3]}"><b>${esc(a[1])}</b><small>${esc(a[2])}</small></a></li>`).join('')}
 function renderFreq(){const w=S.wps;const imp=new Map((S.imp.airports||[]).map(a=>[a.id,a]));const out=[];
- for(const [id,lab] of [[w[0]?.id,'Abflug'],[w.length>1?w.at(-1).id:null,'Ziel'],[S.alt,'Ausweich']]){if(!id)continue;const im=imp.get(id);
-  if(im&&im.freq){const m=im.freq.match(/(.*?)\s*(\d{3}\.\d{2,3})/);if(m){out.push([m[2],m[1]+' · '+lab]);continue}}
-  const a=IDX.get(id);if(a){const f=a[7].find(f=>/INFO|TWR|AFIS|CTAF|A\/G|RDO|UNIC/i.test(f[0]))||a[7][0];if(f)out.push([f[2],f[1]+' · '+lab])}}
+ for(const [id,lab] of [[w[0]?.id,'Abflug'],...w.slice(1,-1).filter(p=>p.stop).map(p=>[p.id,'Zwischenlandung']),[w.length>1?w.at(-1).id:null,'Ziel'],[S.alt,'Ausweich']]){if(!id)continue;const im=imp.get(id);
+  if(im&&im.freq&&!/(langen|bremen|m(ü|ue)nchen)\s+info/i.test(im.freq)){const m=im.freq.match(/(.*?)\s*(\d{3}\.\d{2,3})/);if(m){out.push([m[2],m[1]+' · '+lab]);continue}}
+  const a=IDX.get(id);if(a){const own=a[7].filter(f=>!/(langen|bremen|m(ü|ue)nchen)\s+info/i.test(f[1])&&!/RADAR|VOLMET|ATIS|GND|RMP|APRON|ACC|APP|DEP/i.test(f[0]+' '+f[1]));const pr=['TWR','INFO','FIS','AFIS','A/G','CTAF','RDO','UNIC'];own.sort((x,y)=>{const i=k=>{const j=pr.indexOf(k[0].toUpperCase());return (j<0?99:j)+(/^\s*(info|radio|tower|twr|a\/g)\s*$/i.test(k[1])?50:0)};return i(x)-i(y)});const f=own[0];if(f)out.push([(+f[2]).toFixed(3),f[1].replace(/\s+/g,' ').trim().replace(/Informati?o?n?$/,'Information').replace(/Ruegen/,'Rügen')+' · '+lab]);else out.push(['–',id+' · '+lab+' (keine Frequenz bekannt)'])}}
  const fis=new Map();if(w.length>1)for(const a of AP){const n=nearRoute({lat:a[2],lon:a[3]});if(!n||n.x>15)continue;for(const f of a[7])if(/(langen|bremen|m(ü|ue)nchen)\s+info/i.test(f[1])){const k=f[2];const e=fis.get(k)||{f:k,n:f[1].replace(/\s+/g,' ').trim(),c:0,s:n.s};e.c++;e.s=Math.min(e.s,n.s);fis.set(k,e)}}
  const fl=[...fis.values()].filter(e=>e.c>=2||fis.size<3).sort((a,b)=>a.s-b.s).slice(0,3);
  if(fl.length)fl.forEach(e=>out.push([(+e.f).toFixed(3),e.n.replace(/information/i,'Information')+' · FIS ab '+f0(e.s)+' NM']));else out.push(['–','Langen Information · Frequenz laut ICAO-Karte']);

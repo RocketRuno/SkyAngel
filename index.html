@@ -36,7 +36,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sec{padding:40px 0;border-top:1px solid var(--line)}
 .lead{max-width:70ch;color:var(--mut);margin:0 0 18px}
 .note{font-size:14px;color:var(--mut);max-width:80ch}
-.hero{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;padding-top:24px;padding-bottom:32px}
+.hero{display:grid;grid-template-columns:var(--mapcols,minmax(0,1.7fr) minmax(0,1fr));gap:24px;padding-top:24px;padding-bottom:32px}
 @media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
 .mapbox{position:relative;background:var(--water);border:1px solid var(--line);border-radius:10px;overflow:hidden;touch-action:none}
 #map{display:block;width:100%;cursor:grab;position:relative;transform-origin:0 0;will-change:transform}#map.edit{cursor:crosshair}#map .mid{cursor:copy}#map .mid circle{fill:var(--card);stroke:var(--mag);stroke-width:2}#map .mid path{stroke:var(--mag);stroke-width:2}#map.edit g[data-i^=wp]{cursor:move}.mapctl button[aria-pressed=true]{background:var(--mag);color:#fff;border-color:var(--mag)}.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#pop{position:absolute;z-index:3;max-width:min(340px,calc(100% - 16px));max-height:calc(100% - 16px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.22);padding:10px 34px 10px 12px;font-size:14px;line-height:1.35}#pop .px{position:absolute;right:4px;top:4px;min-width:30px;min-height:30px;border:0;background:none;font-size:20px;cursor:pointer;color:var(--mut)}#pop .pl{color:var(--mut);font-size:13px;margin:6px 0 4px}#pop .pa{border-inline-start:4px solid var(--k);padding:2px 0 2px 8px;margin:4px 0}#pop .pa b{display:block}#pop .pa span{color:var(--mut);font-size:13px}.legend{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:10px}
@@ -201,6 +201,7 @@ tfoot td{font-weight:700}
 .side .freq{padding:10px 12px 12px;gap:8px}.side .freq li{padding:7px 10px}.side .freq b{font-size:19px}.side .freq small{font-size:12px;line-height:1.3;display:block}
 .profp .vprof.mini{border:0;border-radius:0;margin:0;padding:4px 4px 0}.legend.panel summary.ph{cursor:pointer;display:flex;align-items:center;min-height:38px}.legend.panel .lg{padding-top:8px}
 @media(max-width:900px){.hero{grid-template-areas:"map" "prof" "side" "leg" "info"}}
+.mresize{position:absolute;right:0;bottom:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:var(--card);border-top:1px solid var(--line);border-left:1px solid var(--line);border-radius:8px 0 0 0;color:var(--mut);cursor:nwse-resize;touch-action:none;z-index:3}.mresize svg{width:16px;height:16px}.mresize:hover,.mresize.on{color:var(--navy);background:var(--soft)}#flmap .mresize{display:none}@media(max-width:900px){.mresize{cursor:ns-resize}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -242,7 +243,7 @@ tfoot td{font-weight:700}
 <section class="wrap hero" id="karte" aria-label="Karte und Go/No-Go">
 <div class="mapcol">
 <div class="mapbox"><canvas id="bmc" aria-hidden="true"></canvas><span id="colprobe" hidden></span><svg id="map" role="img" aria-label="Karte der Route"></svg>
-<div id="pop" hidden role="dialog" aria-label="Info zur Kartenstelle"></div><div class="mapctl"><button type="button" id="zundo" aria-label="Letzten Schritt rückgängig" title="Letzten Schritt rückgängig (⌘Z)" disabled>↶</button><button type="button" id="zin" aria-label="Hineinzoomen">+</button><button type="button" id="zout" aria-label="Herauszoomen">−</button><button type="button" id="zfit" aria-label="Ganze Route zeigen" title="Route">⤢</button><button type="button" id="zedit" aria-pressed="false" aria-label="Route auf der Karte bearbeiten" title="Route bearbeiten">✎</button><button type="button" id="zde" aria-label="Ganz Deutschland zeigen" title="Deutschland">DE</button></div></div>
+<div id="pop" hidden role="dialog" aria-label="Info zur Kartenstelle"></div><div class="mresize" id="mresize" role="separator" aria-label="Kartengröße ändern" title="Ziehen ändert die Kartengröße. Doppelklick setzt sie zurück."><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M14 6 6 14M14 10l-4 4M14 2 2 14" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div><div class="mapctl"><button type="button" id="zundo" aria-label="Letzten Schritt rückgängig" title="Letzten Schritt rückgängig (⌘Z)" disabled>↶</button><button type="button" id="zin" aria-label="Hineinzoomen">+</button><button type="button" id="zout" aria-label="Herauszoomen">−</button><button type="button" id="zfit" aria-label="Ganze Route zeigen" title="Route">⤢</button><button type="button" id="zedit" aria-pressed="false" aria-label="Route auf der Karte bearbeiten" title="Route bearbeiten">✎</button><button type="button" id="zde" aria-label="Ganz Deutschland zeigen" title="Deutschland">DE</button></div></div>
 </div>
 <div class="side panel"><div class="ph">Go / No-Go</div>
 <ul class="alerts" id="alerts"></ul>
@@ -622,7 +623,9 @@ function drawBase(){const c=$('bmc');if(!BM||!S||!view)return;const [W,H]=dims()
 function preview(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!RV){drawMap();return}const [W,H]=dims(),u=view.w/W,k=RV.w/view.w,x0=view.cx-view.w/2,y0=view.cy-H*u/2;
   const t=`translate(${(RV.x0-x0)/u}px,${(RV.y0-y0)/u}px) scale(${k})`;$('bmc').style.transform=t;svg.style.transform=t});
  clearTimeout(idle);if(performance.now()-(window._lastFull||0)>280){window._lastFull=performance.now();cancelAnimationFrame(raf);drawMap();return}idle=setTimeout(()=>{cancelAnimationFrame(raf);window._lastFull=performance.now();drawMap()},120)}
-const mapH=W=>FLY?Math.max(260,($('flmap').clientHeight||520)-16):Math.max(380,Math.min(Math.round(W*0.9),720));
+let MSZ={};try{MSZ=JSON.parse(localStorage.getItem('skyangel.mapsize')||'{}')||{}}catch(e){}
+const mapH=W=>FLY?Math.max(260,($('flmap').clientHeight||520)-16):MSZ.h?Math.max(260,Math.min(1600,MSZ.h)):Math.max(380,Math.min(Math.round(W*0.9),720));
+function applyMsz(){const h=$('karte');if(!h)return;if(MSZ.w){const cw=h.clientWidth-parseFloat(getComputedStyle(h).paddingLeft)-parseFloat(getComputedStyle(h).paddingRight);const w=Math.max(360,Math.min(MSZ.w,cw-300));h.style.setProperty('--mapcols',`minmax(0,${w}px) minmax(0,1fr)`)}else h.style.removeProperty('--mapcols')}
 function dims(){const W=svg.clientWidth||600;return [W,mapH(W)]}
 function fitView(){const [W,H]=dims();const pts=[...S.wps];const a=S.alt&&IDX.get(S.alt);if(a)pts.push(mkwp(a));
  if(!pts.length){deView();return}const xy=pts.map(p=>PJ(p.lon,p.lat));const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);
@@ -1122,6 +1125,13 @@ $('pop').onclick=e=>{if(e.target.closest('.px')){hidePop();return}const b=e.targ
  if(act==='del'){const i=+v;S.wps.splice(i,1);S.legs.splice(Math.min(i,S.legs.length),1);routeChanged()}
  hidePop()};
 new ResizeObserver(()=>drawMap()).observe(svg);
+{const g=$('mresize');let st=null,rq=0;applyMsz();
+ g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();g.setPointerCapture(e.pointerId);g.classList.add('on');st={x:e.clientX,y:e.clientY,w:document.querySelector('#karte>.mapcol').clientWidth,h:svg.clientHeight||mapH(svg.clientWidth)}});
+ g.addEventListener('pointermove',e=>{if(!st)return;const one=getComputedStyle($('karte')).gridTemplateColumns.trim().split(/\s+/).length<2;MSZ.h=Math.round(Math.max(260,Math.min(1600,st.h+e.clientY-st.y)));if(!one)MSZ.w=Math.round(st.w+e.clientX-st.x);cancelAnimationFrame(rq);rq=requestAnimationFrame(()=>{applyMsz();drawMap()})});
+ const end=()=>{if(!st)return;st=null;g.classList.remove('on');try{localStorage.setItem('skyangel.mapsize',JSON.stringify(MSZ))}catch(e){}};
+ g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);
+ g.addEventListener('dblclick',()=>{MSZ={};try{localStorage.removeItem('skyangel.mapsize')}catch(e){}applyMsz();drawMap()});
+ window.addEventListener('resize',()=>{if(MSZ.w)applyMsz()})}
 
 const iomsg=t=>$('iomsg').textContent=t;
 $('exp').onclick=async()=>{const {_wx,_day,_mb,_fu,_perf,_apwx,...s}=S;const txt=JSON.stringify({app:'skyangel',state:s});$('io').value=txt;try{await navigator.clipboard.writeText(txt);iomsg('Planung in die Zwischenablage kopiert.')}catch(e){iomsg('Kopieren nicht erlaubt. Text unten markieren und kopieren.')}};

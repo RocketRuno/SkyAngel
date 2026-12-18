@@ -65,7 +65,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 #route .links{margin:8px 0 0}
 .wxbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0 0 10px}.wxbar .links{margin:0}.wxbar .links a{min-height:38px;background:var(--mag);color:#fff}.wxbar .links a.sec{background:var(--soft);color:var(--ink)}.wxbar .note{font-size:13px}#bmc{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;pointer-events:none}
 #sea{fill:var(--water)}
-#map path,#map line,#map polyline,#map circle{vector-effect:non-scaling-stroke}
+#map path,#map line,#map polyline,#map circle,#map polygon{vector-effect:non-scaling-stroke}
 #map text{font-family:Barlow,sans-serif;font-weight:600;font-size:calc(var(--u)*11px);fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:calc(var(--u)*3px);stroke-linejoin:round;pointer-events:none}
 #map .tw{fill:#000;font-weight:500;fill-opacity:1;stroke:#fff;stroke-opacity:.85;text-rendering:geometricPrecision}#map .tb{font-size:calc(var(--u)*13.5px);font-weight:600}
 #map .at{font-size:calc(var(--u)*10.5px);fill:var(--c)}
@@ -579,12 +579,12 @@ const SW={
  aC:'<rect x="1" y="2" width="28" height="12" fill="var(--c)" fill-opacity=".12" stroke="var(--c)" stroke-width="1.6"/>',aCTR:'<rect x="1" y="2" width="28" height="12" fill="var(--ctr)" fill-opacity=".12" stroke="var(--ctr)" stroke-width="1.6"/>',
  aRZ:'<rect x="1" y="2" width="28" height="12" fill="none" stroke="var(--rmz)" stroke-width="1.6" stroke-dasharray="5 3"/>',aR:'<rect x="1" y="2" width="28" height="12" fill="var(--edr)" fill-opacity=".18" stroke="var(--edr)" stroke-width="1.6"/>',
  aQ:'<rect x="1" y="2" width="28" height="12" fill="var(--edd)" fill-opacity=".12" stroke="var(--edd)" stroke-width="1.6"/>',aW:'<rect x="1" y="2" width="28" height="12" fill="var(--pje)" fill-opacity=".12" stroke="var(--pje)" stroke-width="1.6"/>',
- apt:'<circle cx="15" cy="8" r="4" fill="var(--card)" stroke="var(--c)" stroke-width="1.8"/>',obs:'<path d="M15 2l6 11h-12z" fill="var(--bad)"/>',
+ apt:'<circle cx="15" cy="8" r="4" fill="var(--card)" stroke="var(--c)" stroke-width="1.8"/>',obs:'<path d="M15 2l6 11h-12z" fill="var(--bad)"/>',nr:'<rect x="1" y="2" width="28" height="12" rx="6" fill="var(--edr)" fill-opacity=".2" stroke="var(--edr)" stroke-width="2" stroke-dasharray="6 3"/>',
  route:'<path d="M1 12L29 4" stroke="var(--mag)" stroke-width="3"/><circle cx="1" cy="12" r="0"/>',alt:'<path d="M1 8h28" stroke="var(--pje)" stroke-width="2.4" stroke-dasharray="6 4"/>'};
 const GROUPS=[['Orientierung',[['town','Orte'],['mw','Autobahnen'],['rail','Bahnstrecken'],['road','Bundesstraßen']],[['tlo','Ortsnamen',15],['bmo','Straßen und Bahn',10]]],
  ['Natur',[['forest','Wälder'],['water','Seen und Flüsse'],['wind','Windkraftanlagen']],[['nao','Stärke',15]]],
  ['Lufträume',[['aC','Luftraum C und D'],['aCTR','Kontrollzonen (CTR)'],['aRZ','RMZ und TMZ'],['aR','ED-R Flugbeschränkung'],['aQ','ED-D, Tiefflug, Laser'],['aW','Segelflug und Sonstige']],[]],
- ['Luftfahrt',[['apt','Flugplätze'],['obs','Hindernisse (NOTAM)'],['route','Route',1],['alt','Ausweichstrecke',1]],[]]];
+ ['Luftfahrt',[['apt','Flugplätze'],['nr','NOTAM-Sperrgebiete'],['obs','Hindernisse (NOTAM)'],['route','Route',1],['alt','Ausweichstrecke',1]],[]]];
 const AGRP={C:'aC',D:'aC',CTR:'aCTR',RMZ:'aRZ',TMZ:'aRZ',R:'aR',P:'aR',Q:'aQ',W:'aW',G:'aW'};
 const svg=$('map');let BM=null,view=null,ASP=null,EDIT=false;const aspList=()=>ASP||S.imp.airspaces||[];const K0=Math.cos(51*R);
 const PJ=(lon,lat)=>[(lon-10.4)*K0*60,(51-lat)*60];
@@ -621,6 +621,11 @@ function fitView(){const [W,H]=dims();const pts=[...S.wps];const a=S.alt&&IDX.ge
  const dx=Math.max(...xs)-Math.min(...xs),dy=Math.max(...ys)-Math.min(...ys);
  view={cx:(Math.max(...xs)+Math.min(...xs))/2,cy:(Math.max(...ys)+Math.min(...ys))/2,w:Math.max(dx*1.35,dy*1.35*W/H,25)}}
 function deView(){const [W,H]=dims();const c=PJ(10.45,51.15);view={cx:c[0],cy:c[1],w:Math.max(370,490*W/H)}}
+var NTG=[];
+function ntShape(n){if(n._sh!==undefined)return n._sh;let sh=null;const pts=[];const re=/(\d{2})(\d{2})(\d{2})?\s*([NS])\s*(\d{3})(\d{2})(\d{2})?\s*([EW])/g;let m;const txt=String(n.raw||'');
+ while((m=re.exec(txt))){pts.push([(+m[5]+m[6]/60+(m[7]||0)/3600)*(m[8]==='W'?-1:1),(+m[1]+m[2]/60+(m[3]||0)/3600)*(m[4]==='S'?-1:1)])}
+ if(pts.length>=3&&!/RADIUS|CIRCLE|CENTRE|CENTER/i.test(txt))sh={p:pts};else if(n.lat!=null&&n.r&&n.r<999)sh={c:[n.lon,n.lat],r:n.r};else if(pts.length>=3)sh={p:pts};
+ return n._sh=sh}
 function drawMap(ovOnly){if(!S)return;const [W,H]=dims();if(!view)fitView();view.w=Math.max(4,Math.min(view.w,1200));
  const u=view.w/W,h=H*u,x0=view.cx-view.w/2,y0=view.cy-h/2;svg.setAttribute('viewBox',`${x0} ${y0} ${view.w} ${h}`);svg.style.height=H+'px';svg.style.setProperty('--u',u);
  const x0lon=10.4+x0/60/K0,x1lon=10.4+(x0+view.w)/60/K0,y0lat=51-y0/60,y1lat=51-(y0+h)/60;const ppn=1/u,inV=(x,y)=>x>x0-5*u&&y>y0-5*u&&x<x0+view.w+5*u&&y<y0+h+5*u;const L=S.lay;let o='';const r=v=>(v*u).toFixed(3);
@@ -642,6 +647,10 @@ function drawMap(ovOnly){if(!S)return;const [W,H]=dims();if(!view)fitView();view
    if(!free(sx(t[1])+3,sy(t[2])-(big?15:12),t[0].length*fw+4,big?16:13))continue;if(++n>350)break;
    o+=`<circle cx="${t[1]}" cy="${t[2]}" r="${r(big?3:2)}" class="tdot"/><text class="tw${big?' tb':''}" x="${t[1]+4*u}" y="${t[2]-3*u}">${esc(t[0])}</text>`}}
  o+=apo;
+ if(L.nr!==0)for(const n of NTG){if(!n.act)continue;const sub=(n.q||'').slice(1,3);if(!/^[RW]/.test(sub))continue;const sh=ntShape(n);if(!sh)continue;const col=sub[0]==='R'?'var(--edr)':'var(--edd)';let cx0,cy0;
+  if(sh.p){const q=sh.p.map(p=>PJ(p[0],p[1]));cx0=q.reduce((s,p)=>s+p[0],0)/q.length;cy0=q.reduce((s,p)=>s+p[1],0)/q.length;o+=`<polygon points="${q.map(p=>p.map(v=>v.toFixed(2)).join(',')).join(' ')}" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-width="2.2" stroke-dasharray="8 5" data-i="nt:${esc(n.id)}"/>`}
+  else{[cx0,cy0]=PJ(sh.c[0],sh.c[1]);o+=`<circle cx="${cx0}" cy="${cy0}" r="${sh.r}" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-width="2.2" stroke-dasharray="8 5" data-i="nt:${esc(n.id)}"/>`}
+  o+=`<text x="${cx0}" y="${cy0}" text-anchor="middle" style="fill:${col};font-size:calc(var(--u)*10.5px)">${esc(n.id)}</text>`}
  if(L.obs)for(const [i,b] of (S.imp.obstacles||[]).entries()){const [x,y]=PJ(b.lon,b.lat);o+=`<path d="M${x} ${y-8*u}L${x+6*u} ${y+4*u}L${x-6*u} ${y+4*u}Z" fill="var(--bad)" data-i="ob:${i}"/>`}
  const C=calc();
  if(C.altLeg){const a=PJ(S.wps.at(-1).lon,S.wps.at(-1).lat),b=PJ(C.altLeg.b.lon,C.altLeg.b.lat);o+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="var(--pje)" stroke-width="2.5" stroke-dasharray="7 5"/><circle cx="${b[0]}" cy="${b[1]}" r="${r(7)}" fill="none" stroke="var(--pje)" stroke-width="2.5"/>`}
@@ -654,6 +663,7 @@ function drawMap(ovOnly){if(!S)return;const [W,H]=dims();if(!view)fitView();view
 function mapInfo(key,ll,cx,cy){const [t,v]=key.split(':');let s='';const B=(act,txt)=>`<button type="button" class="btn sm" data-act="${act}">${txt}</button>`;
  if(t==='ap'){const a=IDX.get(v);if(a)s=`<b>${esc(a[0])} ${esc(a[1])}</b> · ${f0(a[4])} ft · ${a[6].map(r=>esc(r[0]+'/'+r[1]+' '+r[2]+' m '+r[3])).join(', ')}${a[7].length?' · '+a[7].slice(0,3).map(f=>esc(f[1]+' '+f[2])).join(', '):''}<span class="acts">${B('dep:'+esc(a[0]),'Als Abflug')}${B('dst:'+esc(a[0]),'Als Ziel')}${B('ins:'+esc(a[0]),'Als Wendepunkt')}${B('stop:'+esc(a[0]),'Als Zwischenlandung')}</span>`}
  if(t==='ob'){const b=S.imp.obstacles[+v];s=`<b>${esc(b.name)}</b> · ${f0(b.elev)} ft MSL (${f0(b.agl)} ft GND) · ${esc(b.note||'')}`}
+ if(t==='nt'){const n=NTG.find(x=>x.id===v);if(n)s=`<b>NOTAM ${esc(n.id)}</b> · ${esc(n.de||'Sperrgebiet')}${n.lo!=null?' · '+f0(n.lo)+'–'+f0(n.hi)+' ft':''}<div class="pa" style="--k:var(--edr)"><span>${esc(String(n.raw||'').slice(0,320))}</span></div>`}
  if(t==='wp'){const w=S.wps[+v];s=`<b>${esc(w.id)} ${esc(w.name)}</b> · ${w.lat.toFixed(4)}, ${w.lon.toFixed(4)}<span class="acts">${B('del:'+v,'Entfernen')}</span>`}
  if(ll){const here=aspList().filter(a=>(!a.bb||(ll[0]>=a.bb[0]&&ll[0]<=a.bb[2]&&ll[1]>=a.bb[1]&&ll[1]<=a.bb[3]))&&inPoly(ll[0],ll[1],a.p));
   if(here.length)s+=`<div class="pl">Lufträume hier, von unten nach oben</div>`+here.sort((a,b)=>altFt(a.lo).ft-altFt(b.lo).ft).map(a=>`<div class="pa" style="--k:${AC[a.t]||AC[a.c]||'var(--mut)'}"><b>${esc(a.n)}</b><span>${esc(ACN[a.t||a.c]||a.c)} · ${esc(a.lo)} – ${esc(a.hi)}</span></div>`).join('');else if(t==='none')s='<div class="pl">Hier kein Luftraum aus der Datei (Luftraum G bzw. E).</div>'}
@@ -739,7 +749,7 @@ function update0(){const C=calc(),M=mbCalc(C),F=fuelCalc(C,M);const w=S.wps;
  // Wetter
  renderWx();renderDay(C);try{renderApWx(C)}catch(e){console.error(e)}
  // NOTAM
- const NT=allNotams(C);renderNotams(NT);
+ const NT=allNotams(C);NTG=NT;renderNotams(NT);
  // M&B
  renderMB(C,M);renderPerf();renderFuel(F);renderAd();
  renderAsp(C);renderAlerts(C,M,F,NT);renderFreq();
